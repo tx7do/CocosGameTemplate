@@ -13,5 +13,13 @@
   "settings.cache": "Clear cache",
   "settings.cache.done": "Cleared {n}",
   "common.close": "Close",
-  "common.on_off": "{on}"
+  "common.on_off": "{on}",
+  "sample.score": "Score: {n}",
+  "sample.pause": "Pause",
+  "game.paused": "Paused",
+  "game.resume": "Resume",
+  "game.back": "Lobby",
+  "game.restart": "Restart",
+  "game.win": "You Win",
+  "game.lose": "You Lose"
 }

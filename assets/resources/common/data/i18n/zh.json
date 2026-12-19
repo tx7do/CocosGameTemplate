@@ -13,5 +13,13 @@
   "settings.cache": "清理缓存",
   "settings.cache.done": "已清理 {n} 项",
   "common.close": "关闭",
-  "common.on_off": "{on}"
+  "common.on_off": "{on}",
+  "sample.score": "分数：{n}",
+  "sample.pause": "暂停",
+  "game.paused": "已暂停",
+  "game.resume": "继续",
+  "game.back": "返回大厅",
+  "game.restart": "再来一局",
+  "game.win": "胜利",
+  "game.lose": "失败"
 }

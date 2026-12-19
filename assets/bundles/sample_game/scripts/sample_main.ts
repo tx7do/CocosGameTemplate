@@ -36,7 +36,7 @@ export class SampleGameMain extends GameBase {
     private _makePauseButton() {
         const node = new Node('pause_btn');
         const label = node.addComponent(Label);
-        label.string = '暂停';
+        label.string = localization.t('sample.pause');
         label.fontSize = 32;
         label.lineHeight = 40;
         node.setPosition(280, 480, 0);
@@ -65,6 +65,6 @@ export class SampleGameMain extends GameBase {
     }
 
     private _refresh() {
-        this.scoreLabel.string = `分数：${this._score}`;
+        this.scoreLabel.string = localization.t('sample.score', {n: this._score});
     }
 }

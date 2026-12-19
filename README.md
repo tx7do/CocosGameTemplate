@@ -128,6 +128,8 @@ npm test        # Vitest 单测（58 项 / 15 文件），Node 环境直跑，�
 
 ## 文档
 
-- 构建指南（微信/抖音/Android 预置构建配置）：[docs/BUILD.md](docs/BUILD.md)
+- 从零到真机：[docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)
+- 构建指南（微信/抖音/Android/iOS 预置构建配置）：[docs/BUILD.md](docs/BUILD.md)
+- 热更链路（远程 bundle / 清单签名）：[docs/HOTUPDATE.md](docs/HOTUPDATE.md)
 - 平台接入：[assets/resources/libs/platform/README.md](assets/resources/libs/platform/README.md)
 - 微信 / 抖音小游戏类型声明：见 `package.json` devDependencies

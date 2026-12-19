@@ -14,6 +14,10 @@
   },
   "scripts": {
     "postinstall": "node tools/sync_libs.js",
-    "test": "vitest run"
+    "test": "vitest run",
+    "new:game": "node tools/new_game.js",
+    "serve": "node tools/serve_hotupdate.js",
+    "deploy": "node tools/deploy.js",
+    "size": "node tools/report_bundle_size.js"
   }
 }

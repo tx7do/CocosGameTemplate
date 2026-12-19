@@ -3,6 +3,8 @@ import {Component, director, Label, Node, _decorator} from 'cc';
 import {GameAudioManager} from "db://assets/resources/libs/utils/audio_manager";
 import {GameSceneManager} from "db://assets/resources/libs/utils/scene_manager";
 import {IntegrationPlatform} from "db://assets/resources/libs/platform/integration";
+import {SettingsPanel} from "db://assets/resources/common/scripts/widgets/settings_panel";
+import {localization} from "db://assets/resources/libs/utils/localization";
 
 const {ccclass, property} = _decorator;
 
@@ -68,9 +70,11 @@ export class GameBase extends Component {
 
         GameAudioManager.instance.pause();
         this.onPause();
-        this._showOverlay('已暂停', [
-            ['继续', () => this.resume()],
-            ['返回大厅', () => this.backToLobby()],
+        const t = (k: string) => localization.t(k);
+        this._showOverlay(t('game.paused'), [
+            [t('game.resume'), () => this.resume()],
+            [t('settings.title'), () => SettingsPanel.show(this.node)],
+            [t('game.back'), () => this.backToLobby()],
         ]);
     }
 
@@ -98,8 +102,9 @@ export class GameBase extends Component {
      * @param opts onRestart：点「再来一局」的回调（默认重载当前场景）；onBack：点「返回大厅」前回调
      */
     public showResult(win: boolean, opts: {onRestart?: () => void; onBack?: () => void} = {}) {
+        const t = (k: string) => localization.t(k);
         const actions: Array<[string, () => void]> = [
-            ['再来一局', () => {
+            [t('game.restart'), () => {
                 this._closeOverlay();
                 if (opts.onRestart) {
                     opts.onRestart();
@@ -107,7 +112,7 @@ export class GameBase extends Component {
                     director.loadScene(director.getScene().name);
                 }
             }],
-            ['返回大厅', () => {
+            [t('game.back'), () => {
                 this._closeOverlay();
                 if (opts.onBack) {
                     opts.onBack();
@@ -116,7 +121,7 @@ export class GameBase extends Component {
                 }
             }],
         ];
-        this._showOverlay(win ? '胜利' : '失败', actions);
+        this._showOverlay(win ? t('game.win') : t('game.lose'), actions);
     }
 
     /** 返回大厅（走场景栈） */
