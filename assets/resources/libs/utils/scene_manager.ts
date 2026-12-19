@@ -173,22 +173,26 @@ export class GameSceneManager extends Singleton<GameSceneManager>() {
     private doStartScene(sceneName: string, startMode?: StartSceneMode, onSceneLaunched?: Function) {
         this.countDownLoadScene();
 
-        const isLoadSuccess = director.loadScene(sceneName, (...args: any[]) => {
-            this.handleStackByMode(sceneName, startMode);
-            this._curSceneName = sceneName;
-            this._isLoadingScene = false;
-            log(GameSceneManager.TAG, 'loadScene Finish');
-            this.cancelCountDownTimer();
-            if (onSceneLaunched) {
-                onSceneLaunched(...args);
+        // 触摸回调内同步切场景会让旧场景 Canvas 在指针派发中途销毁，
+        // 派发器残留空引用导致后续所有鼠标事件报 cameraPriority 空指针——延迟到下一宏任务
+        setTimeout(() => {
+            const isLoadSuccess = director.loadScene(sceneName, (...args: any[]) => {
+                this.handleStackByMode(sceneName, startMode);
+                this._curSceneName = sceneName;
+                this._isLoadingScene = false;
+                log(GameSceneManager.TAG, 'loadScene Finish');
+                this.cancelCountDownTimer();
+                if (onSceneLaunched) {
+                    onSceneLaunched(...args);
+                }
+            });
+
+            log(GameSceneManager.TAG, sceneName + ' isLoadSuccess: ' + isLoadSuccess);
+
+            if (!isLoadSuccess) {
+                this._isLoadingScene = false;
             }
-        });
-
-        log(GameSceneManager.TAG, sceneName + ' isLoadSuccess: ' + isLoadSuccess);
-
-        if (!isLoadSuccess) {
-            this._isLoadingScene = false;
-        }
+        }, 0);
     }
 
     /**
@@ -240,20 +244,23 @@ export class GameSceneManager extends Singleton<GameSceneManager>() {
      */
     private doGoBackScene(sceneName: string, onSceneLaunched?: Function) {
         this.countDownLoadScene();
-        let isLoadSuccess = director.loadScene(sceneName, (...args: any[]) => {
-            this._isLoadingScene = false;
-            this.cancelCountDownTimer();
-            log(GameSceneManager.TAG, 'backScene Finish');
-            this._curSceneName = sceneName;
-            this.handleBackSceneStack();
-            if (onSceneLaunched) {
-                onSceneLaunched(...args);
+        // 同 doStartScene：延迟切场景，避免触摸派发中途销毁 Canvas
+        setTimeout(() => {
+            const isLoadSuccess = director.loadScene(sceneName, (...args: any[]) => {
+                this._isLoadingScene = false;
+                this.cancelCountDownTimer();
+                log(GameSceneManager.TAG, 'backScene Finish');
+                this._curSceneName = sceneName;
+                this.handleBackSceneStack();
+                if (onSceneLaunched) {
+                    onSceneLaunched(...args);
+                }
+            });
+            log(GameSceneManager.TAG, 'backScene isSuccess ' + sceneName + ' ' + isLoadSuccess);
+            if (!isLoadSuccess) {
+                this._isLoadingScene = false;
             }
-        });
-        log(GameSceneManager.TAG, 'backScene isSuccess ' + sceneName + ' ' + isLoadSuccess);
-        if (!isLoadSuccess) {
-            this._isLoadingScene = false;
-        }
+        }, 0);
     }
 
     /**

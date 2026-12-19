@@ -110,7 +110,7 @@ export class GameBase extends Component {
                 if (opts.onRestart) {
                     opts.onRestart();
                 } else if (this.node && this.node.isValid) {
-                    director.loadScene(director.getScene().name);
+                    setTimeout(() => director.loadScene(director.getScene().name), 0);
                 }
             }],
             [t('game.back'), () => {
