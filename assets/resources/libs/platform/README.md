@@ -4,11 +4,13 @@
 
 | 平台 | 运行时适配 | 构建配置 | 真机验证 | 说明 |
 |------|-----------|---------|---------|------|
-| 微信小游戏 | ✅ `wechat.ts` | ❌ 未配置（AppID / 构建任务） | ❌ | 激励视频广告位为占位符，接入时替换 |
-| 抖音小游戏 | ✅ `douyin.ts` | ❌ 未配置（AppID / 构建任务） | ❌ | 广告位为空，接入时补 |
+| 微信小游戏 | ✅ `wechat.ts` | 🟡 预置模板 `tools/build-presets/wechatgame.json` | ❌ | 激励视频广告位为占位符，接入时替换 |
+| 抖音小游戏 | ✅ `douyin.ts` | 🟡 预置模板 `tools/build-presets/bytedance-mini-game.json` | ❌ | 广告位为空，接入时补 |
 | Web / 浏览器 | ✅ 通用兜底 | ✅ Creator 内置 | ✅ 编辑器 Preview 即此环境 | storage 走 `sys.localStorage` |
-| Android / iOS APP | ✅ 通用兜底（代码层） | ❌ 无工程模板与签名配置 | ❌ | 构建面板可直接出包；工程模板见路线图 P1 |
+| Android / iOS APP | ✅ 通用兜底（代码层） | 🟡 Android 预置模板 `android.json`；iOS 无 | ❌ | 工程模板/签名随路线图 P1 |
 | OPPO / vivo / 支付宝等 | ⚠️ 未适配，走通用兜底 | ❌ | ❌ | 接入时参照 `wechat.ts` 实现 `IAppletPlatform` 分支 |
+
+构建参数与使用方式见 [docs/BUILD.md](../../../docs/BUILD.md)。
 
 ## 运行时已提供的能力（`integration.ts` 门面）
 

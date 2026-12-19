@@ -105,5 +105,6 @@ assets/
 
 ## 文档
 
+- 构建指南（微信/抖音/Android 预置构建配置）：[docs/BUILD.md](docs/BUILD.md)
 - 平台接入：[assets/resources/libs/platform/README.md](assets/resources/libs/platform/README.md)
 - 微信 / 抖音小游戏类型声明：见 `package.json` devDependencies
