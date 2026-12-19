@@ -1,4 +1,4 @@
-import {Color, Label, Node} from 'cc';
+import {Color, Label, Node, UITransform, view} from 'cc';
 
 import {Singleton} from "db://assets/resources/libs/utils/singleton";
 import {IntegrationPlatform} from "db://assets/resources/libs/platform/integration";
@@ -145,13 +145,21 @@ export class GuideRunner extends Singleton<GuideRunner>() {
         this._cleanups = [];
     }
 
-    /** 遮罩 + 底部文案条（代码搭建；半透明遮罩需要 Sprite，模板用纯文案条最简） */
+    /** 遮罩 + 底部文案条（代码搭建；面板需要全屏 UITransform——绑定了 TOUCH 事件的节点必须带 UITransform，否则指针派发器排序会崩） */
     private _buildOverlay(text: string) {
         const panel = this._panel;
         const old = panel.getChildByName('guide_tip');
         if (old && old.isValid) {
             old.destroy();
         }
+
+        // 全屏热区：无触发步骤的「点任意处继续」靠它接收触摸
+        if (!panel.getComponent(UITransform)) {
+            const ui = panel.addComponent(UITransform);
+            const size = view.getVisibleSize();
+            ui.setContentSize(size.width, size.height);
+        }
+
         const tip = new Node('guide_tip');
         const label = tip.addComponent(Label);
         label.string = `${text}\n${this._steps[this._idx].trigger ? '' : '（点击任意处继续）'}`;
