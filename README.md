@@ -18,7 +18,7 @@ remote bundle 热更方案天然同时覆盖小游戏与原生 APP（见路线�
 ## 30 秒开始
 
 ```
-npm install            # 安装小游戏平台类型声明（devDependencies）
+npm install            # 安装依赖；postinstall 自动从组件库同步 UI 组件（需本机有 git）
 ```
 
 Cocos Dashboard → 打开本项目 → Preview：
@@ -42,6 +42,24 @@ Cocos Dashboard → 打开本项目 → Preview：
 | 系统设置（音乐 / 音效） | `configs/system_configs.ts` |
 | 全屏适配 / 虚拟列表 / Tab 组 | `full_screen_adapter.ts` / `virtual_grid_list/` / `tab_button_group/` |
 | 最小可玩示例（可删可改） | `assets/bundles/sample_game/`（文字按钮加分 + 返回大厅，零图片依赖） |
+
+## 组件库（ccc-ui-components）
+
+[ccc-ui-components](https://github.com/tx7do/ccc-ui-components) 的 UI 组件以「**锁定版本 + 同步脚本**」方式整合，**组件代码不入本仓库**：
+
+- 版本钉在 [tools/libs.config.json](tools/libs.config.json)（repo + commit）
+- `npm install` 时 postinstall 自动执行 [tools/sync_libs.js](tools/sync_libs.js)：克隆组件库到 `third_party/`（gitignore），再把下列组件连同 .meta 拷入 `assets/resources/libs/components/`（gitignore）
+
+| 组件 | 用途 |
+|------|------|
+| Toast | 类 Android 吐司 |
+| DropDown | 下拉菜单 |
+| QRCode | 二维码渲染 |
+| TextMeshPro | SDF 文本渲染（含着色器/材质） |
+
+- meta/uuid 来自组件库仓库，跨机器稳定，场景引用不会错乱
+- 更新组件库版本：改 `libs.config.json` 的 `commit` 字段，再跑 `npm install`
+- 模板自带的 `virtual_grid_list` / `tab_button_group` 与库中同名（历史拷贝，uuid 已被场景引用），不参与同步；库的 `countdown` / `loading` 与模板自带流程重叠，也未纳入
 
 ## 多游戏矩阵
 

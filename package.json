@@ -10,5 +10,8 @@
   "devDependencies": {
     "@douyin-microapp/typings": "^1.2.2",
     "minigame-api-typings": "^3.8.4"
+  },
+  "scripts": {
+    "postinstall": "node tools/sync_libs.js"
   }
 }

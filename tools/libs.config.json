@@ -1,0 +1,12 @@
+{
+  "repo": "https://github.com/tx7do/ccc-ui-components",
+  "commit": "3aa07559c990ebf25b924aac94a5f492fe43c1d4",
+  "cacheDir": "third_party/ccc-ui-components",
+  "components": [
+    "toast",
+    "dropdown",
+    "qrcode",
+    "text_mesh_pro"
+  ],
+  "notes": "virtual_grid_list / tab_button_group 模板已自带同款（uuid 被场景引用，不同步）；countdown / loading 与模板自带流程重叠，不纳入"
+}

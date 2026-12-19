@@ -22,3 +22,9 @@ node_modules/
 # WebStorm
 #//////////////////////////
 .idea/
+
+#//////////////////////////
+# ccc-ui-components 同步缓存与产物（tools/sync_libs.js 拉取拷入，不入库）
+#//////////////////////////
+third_party/
+assets/resources/libs/components/
