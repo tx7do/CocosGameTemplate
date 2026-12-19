@@ -61,7 +61,7 @@ export class HotUpdateManager extends Singleton<HotUpdateManager>() {
      */
     private async loadWithRetry(bundleName: string, onDownloadProgress?: (cur: number, total: number) => void): Promise<boolean> {
         for (let attempt = 1; attempt <= MAX_RETRY; attempt++) {
-            const ok = await this.tryLoad(bundleName, onDownloadProgress);
+            const ok = await this.tryLoad(bundleName, onDownloadProgress, true);
             if (ok) {
                 return true;
             }
@@ -72,18 +72,21 @@ export class HotUpdateManager extends Singleton<HotUpdateManager>() {
             }
         }
         log(TAG, 'remote retries exhausted, fallback to local bundle: ' + bundleName);
-        return this.tryLoad(bundleName, onDownloadProgress);
+        // 兜底不带版本号：让 Creator 使用已缓存的版本（离线可玩）
+        return this.tryLoad(bundleName, onDownloadProgress, false);
     }
 
     /**
-     * 单次加载。远程清单里有该 bundle 的版本号时带上，用于 CDN 缓存失效
+     * 单次加载。useVersion 时带上清单里的版本号（用于 CDN 缓存失效）；兜底加载不带
      */
-    private tryLoad(bundleName: string, onDownloadProgress?: (cur: number, total: number) => void): Promise<boolean> {
+    private tryLoad(bundleName: string, onDownloadProgress?: (cur: number, total: number) => void, useVersion = true): Promise<boolean> {
         return new Promise((resolve) => {
             const opts: { version?: string } = {};
-            const info = this._manifest && this._manifest.bundles[bundleName];
-            if (info && info.version) {
-                opts.version = info.version;
+            if (useVersion) {
+                const info = this._manifest && this._manifest.bundles[bundleName];
+                if (info && info.version) {
+                    opts.version = info.version;
+                }
             }
 
             assetManager.loadBundle(bundleName, opts, (err, bundle) => {

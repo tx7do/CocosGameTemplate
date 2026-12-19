@@ -104,6 +104,19 @@ assets/
 - bundle 默认打进主包（`dev` 环境全本地）；远程热更的启用开关与发布步骤见 [docs/HOTUPDATE.md](docs/HOTUPDATE.md)，真机验证待做
 - APP 出包：Android 预置配置可用；iOS 出包必须 macOS + Xcode（签名/证书无法预置），见 [docs/BUILD.md](docs/BUILD.md)
 
+## 测试
+
+```
+npm test        # Vitest 单测，Node 环境直跑，不需要打开 Creator
+```
+
+- `tests/conventions.test.ts`：容器契约（清单 ↔ bundle 目录 ↔ 入口场景 ↔ 音频文件 一一对应）
+- `tests/user_data.test.ts`：存档读写往返 / 金币增减 / 进度取大 / 老档兼容（mock `cc` 的 localStorage）
+- `tests/hot_update_manager.test.ts`：热更重试、清单失效、离线兜底（fake timers + mock assetManager）
+- `tests/gen_bundle_manifest.test.ts`：清单工具（构造假构建产物跑真实脚本）
+- CI：push / PR 自动跑（`.github/workflows/test.yml`）
+- 引擎相关代码（场景组件生命周期）依赖 Creator 运行时，走 Preview 手工验证，不在单测范围
+
 ## 文档
 
 - 构建指南（微信/抖音/Android 预置构建配置）：[docs/BUILD.md](docs/BUILD.md)

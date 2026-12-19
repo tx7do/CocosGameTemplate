@@ -9,9 +9,11 @@
   },
   "devDependencies": {
     "@douyin-microapp/typings": "^1.2.2",
-    "minigame-api-typings": "^3.8.4"
+    "minigame-api-typings": "^3.8.4",
+    "vitest": "^2.1.9"
   },
   "scripts": {
-    "postinstall": "node tools/sync_libs.js"
+    "postinstall": "node tools/sync_libs.js",
+    "test": "vitest run"
   }
 }

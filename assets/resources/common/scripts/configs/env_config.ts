@@ -14,7 +14,7 @@ export interface IEnvConfig {
     cdn: string;
 }
 
-const ENV_MAP: Record<RuntimeEnv, IEnvConfig> = {
+export const ENV_MAP: Record<RuntimeEnv, IEnvConfig> = {
     dev: {cdn: ''},
     test: {cdn: 'https://test-cdn.example.com'},
     prod: {cdn: 'https://cdn.example.com'},
