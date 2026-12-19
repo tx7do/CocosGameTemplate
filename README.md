@@ -37,6 +37,7 @@ Cocos Dashboard → 打开本项目 → 打开 `splash` 场景 → Preview：
 | 大厅（代码搭建：游戏列表 / 音乐音效开关 / 版本号） | `assets/home/` |
 | 平台层（微信 / 抖音 + 事件上报骨架） | `resources/libs/platform/integration.ts` |
 | 热更链路（版本清单 / 重试 / 离线兜底，见 docs/HOTUPDATE.md） | `libs/utils/hot_update_manager.ts` + `tools/gen_bundle_manifest.js` |
+| 存档系统（双份冗余 / 损坏恢复 / 版本迁移 / 多槽位） | `libs/utils/save_system.ts` |
 | 用户数据（storage 封装：金币 / 游戏进度） | `resources/common/scripts/configs/user_data.ts` |
 | 系统设置（音乐 / 音效） | `configs/system_configs.ts` |
 | 全屏适配 / 虚拟列表 / Tab 组 | `full_screen_adapter.ts` / `virtual_grid_list/` / `tab_button_group/` |
@@ -65,7 +66,7 @@ Cocos Dashboard → 打开本项目 → 打开 `splash` 场景 → Preview：
 | | 单游戏 | 多游戏矩阵 |
 |---|---|---|
 | `game_list.json` | 1 条 | N 条 |
-| 新增游戏 | 不需要 | `assets/bundles/` 下新建 `<gameId>/`（标记为 Bundle）+ 清单加一条 |
+| 新增游戏 | 不需要 | `node tools/new_game.js <gameId> "显示名"`（复制示例 bundle + 重写 uuid + 自动注册清单） |
 
 约定：
 
@@ -91,8 +92,8 @@ assets/
 | 阶段 | 内容 |
 |------|------|
 | ~~P1 热更链路~~ ✅ | bundle 远程化 + 版本清单 + 失败重试 + 离线兜底（运行时已落地，见 docs/HOTUPDATE.md；真机验证待做） |
-| P2 存档系统 | 原子写 / 备份恢复 / 版本迁移 / 多槽位 |
-| P3 工程化 | `new_game` 脚手架（纯 Node，复制模板 bundle + 重写 uuid）/ 本地热更服务器 / 环境切换 / 诊断 |
+| ~~P2 存档系统~~ ✅ | 双份冗余 / 损坏恢复 / 版本迁移 / 多槽位（`libs/utils/save_system.ts`，单测覆盖） |
+| ~~P3 工程化~~ 🟡 | `new_game` 脚手架 ✅ / 本地热更服务器 ✅ / 环境切换、诊断（待做） |
 | P4 体验件 | 多语言 / 事件总线 / 游戏基座（暂停 / 失败 / 结算）/ 设置补全（震动 / 帧率） |
 | P5 安全（可选） | 清单签名——小游戏平台优先级低 |
 
@@ -107,7 +108,7 @@ assets/
 ## 测试
 
 ```
-npm test        # Vitest 单测，Node 环境直跑，不需要打开 Creator
+npm test        # Vitest 单测（28 项），Node 环境直跑，不需要打开 Creator
 ```
 
 - `tests/conventions.test.ts`：容器契约（清单 ↔ bundle 目录 ↔ 入口场景 ↔ 音频文件 一一对应）

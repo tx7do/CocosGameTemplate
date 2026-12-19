@@ -30,16 +30,14 @@ describe('游戏矩阵约定', () => {
         }
     });
 
-    it('GameScene 枚举与清单一一对应（双向）', async () => {
+    it('GameScene 枚举都被清单收录（enum ⊆ list）', async () => {
         const mod = await import('../assets/resources/common/scripts/configs/scene_list');
         const enumValues = Object.values(mod.GameScene) as string[];
 
         for (const v of enumValues) {
             expect(gameList.some((g) => g.scene === v), `GameScene.${v} 不在 game_list.json 里`).toBe(true);
         }
-        for (const g of gameList) {
-            expect(enumValues, `清单条目 ${g.scene} 不在 GameScene 枚举里`).toContain(g.scene);
-        }
+        // 反向不强制：清单可以有未硬编码启动的条目（new_game 脚手架新增的游戏即如此）
     });
 
     it('AudioName 每一项都指向存在的音频文件', async () => {
