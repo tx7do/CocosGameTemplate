@@ -424,7 +424,7 @@
     },
     "component": "",
     "_componentId": "811e6iMAlFMM46TAgUXHazd",
-    "handler": "handleButtonEnterPigGame",
+    "handler": "handleButtonEnterSampleGame",
     "customEventData": ""
   },
   {

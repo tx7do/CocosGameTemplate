@@ -150,7 +150,7 @@ export class MainScene extends Component {
     }
 
     private async startGame() {
-        await GameStarter.startGameWithLoading(GameScene.PigGame, this.node);
+        await GameStarter.startGameWithLoading(GameScene.SampleGame, this.node);
     }
 
     // 点击按钮 - 开始游戏
@@ -208,7 +208,7 @@ export class MainScene extends Component {
     // 点击按钮 - 启动示例游戏（保留原方法名，场景事件按名绑定）
     async handleQingKongFeiJiChang() {
         await GameAudioManager.instance.playAudio(AudioName.UiClick);
-        await GameStarter.startGameWithLoading(GameScene.PigGame, this.node);
+        await GameStarter.startGameWithLoading(GameScene.SampleGame, this.node);
     }
 
     // 点击按钮 - 玩个锤子
@@ -219,6 +219,6 @@ export class MainScene extends Component {
     // 点击按钮 - 启动示例游戏（保留原方法名，场景事件按名绑定）
     async handleHuaDongXiaoChu() {
         await GameAudioManager.instance.playAudio(AudioName.UiClick);
-        await GameStarter.startGameWithLoading(GameScene.PigGame, this.node);
+        await GameStarter.startGameWithLoading(GameScene.SampleGame, this.node);
     }
 }

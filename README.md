@@ -22,7 +22,7 @@ npm install            # 安装小游戏平台类型声明（devDependencies）
 ```
 
 Cocos Dashboard → 打开本项目 → Preview：
-加载页 → 大厅 → 点「开始」进示例游戏 `pig_game`。
+加载页 → 大厅 → 点「开始」进示例游戏 `sample_game`。
 
 ## 框架给了什么
 
@@ -41,8 +41,7 @@ Cocos Dashboard → 打开本项目 → Preview：
 | 用户数据（storage 封装：积分 / 签到 / 皮肤 / 收藏） | `resources/common/scripts/configs/user_data.ts` |
 | 系统设置（音乐 / 音效） | `configs/system_configs.ts` |
 | 全屏适配 / 虚拟列表 / Tab 组 | `full_screen_adapter.ts` / `virtual_grid_list/` / `tab_button_group/` |
-| 共享游戏资源 bundle | `assets/bundles/___game_resources/` |
-| 最小可玩示例（可删可改） | `assets/bundles/pig_game/`（救救这只猪，含关卡编辑器场景） |
+| 最小可玩示例（可删可改） | `assets/bundles/sample_game/`（文字按钮加分 + 返回大厅，零图片依赖） |
 
 ## 多游戏矩阵
 
@@ -55,15 +54,14 @@ Cocos Dashboard → 打开本项目 → Preview：
 
 - 每个游戏 bundle 的入口场景固定 `scenes/game`（`GameStarter` 加载的就是它）
 - 游戏 id = bundle 目录名 = 清单条目的 `scene` 字段
-- 删除示例游戏 `pig_game` 时，同步清理：`game_list.json` 条目、`configs/scene_list.ts` 的 `GameScene` 枚举、`home/main.ts` 与 `debug_panel.ts` 里的启动按钮
+- 删除示例游戏 `sample_game` 时，同步清理：`game_list.json` 条目、`configs/scene_list.ts` 的 `GameScene` 枚举、`home/main.ts` 与 `debug_panel.ts` 里的启动按钮
 
 ## 目录约定
 
 ```
 assets/
 ├── bundles/                 ← 游戏矩阵（每个游戏一个 bundle）
-│   ├── ___game_resources/   ← 各游戏共享的资源
-│   └── pig_game/            ← 示例游戏（可删可改）
+│   └── sample_game/         ← 示例游戏（可删可改）
 ├── home/                    ← 大厅（入口 main、游戏列表、设置、调试面板）
 ├── loading/                 ← 加载页（LOGO 是示例资源，换你的）
 └── resources/

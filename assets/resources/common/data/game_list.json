@@ -1,9 +1,9 @@
 [
   {
     "id": 1001,
-    "name": "救救这只猪",
+    "name": "示例游戏",
     "icon": "",
-    "scene": "pig_game",
+    "scene": "sample_game",
     "hot": true,
     "newest": true
   }

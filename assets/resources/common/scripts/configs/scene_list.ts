@@ -11,5 +11,5 @@ export enum SceneName {
  * 游戏场景列表
  */
 export enum GameScene {
-    PigGame = 'pig_game',
+    SampleGame = 'sample_game',
 }

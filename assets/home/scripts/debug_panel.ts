@@ -11,7 +11,7 @@ export class DebugPanel extends Component {
     @property(EditBox)
     editLevel: EditBox = null;
 
-    async handleButtonEnterPigGame() {
+    async handleButtonEnterSampleGame() {
         if (this.editLevel.string.length === 0) {
             return
         }
@@ -19,6 +19,6 @@ export class DebugPanel extends Component {
         const levelId = Number(this.editLevel.string);
         UserDataManager.instance.setGameLevel(1001, levelId - 1);
 
-        await GameStarter.startGameWithLoading(GameScene.PigGame, this.node.parent);
+        await GameStarter.startGameWithLoading(GameScene.SampleGame, this.node.parent);
     }
 }
