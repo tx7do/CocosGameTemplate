@@ -1,4 +1,7 @@
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, vi} from 'vitest';
+import {ccStub} from './helpers/cc-mock';
+
+vi.mock('cc', () => ccStub());
 
 /**
  * 环境配置契约：仓库默认必须是 dev（全本地）——

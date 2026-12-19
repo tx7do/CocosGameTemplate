@@ -1,0 +1,8 @@
+{
+  "lobby.title": "Game Lobby",
+  "lobby.gold": "Coins: {n}",
+  "settings.music": "Music: {on}",
+  "settings.effect": "Sound: {on}",
+  "common.on": "ON",
+  "common.off": "OFF"
+}

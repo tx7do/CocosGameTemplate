@@ -19,13 +19,18 @@ export function makeStorage() {
     };
 }
 
-/** 常规桩：storage / 平台判定 / 空转的日志与资源符号 */
+/** 常规桩：storage / 平台判定 / 引擎全局 / 空转的日志与资源符号 */
 export function ccStub(storage = makeStorage()) {
     return {
         sys: {
             localStorage: storage,
             platform: '',
             Platform: {WECHAT_GAME: 'wechat-game', BYTEDANCE_MINI_GAME: 'bytedance-mini-game'},
+        },
+        game: {frameRate: 60},
+        director: {
+            getScene: () => null,
+            getScheduler: () => ({pauseTarget: vi.fn(), resumeTarget: vi.fn()}),
         },
         view: {},
         resources: {},

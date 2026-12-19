@@ -1,17 +1,27 @@
+import {game} from "cc";
+
 import {Singleton} from "db://assets/resources/libs/utils/singleton";
 import {IntegrationPlatform} from "db://assets/resources/libs/platform/integration";
 
 interface SystemOption {
-    enableMusic: boolean;   // 背景音乐开关
-    enableEffect: boolean;   // 游戏音效开关
+    enableMusic: boolean;       // 背景音乐开关
+    enableEffect: boolean;      // 游戏音效开关
+    enableVibrate: boolean;     // 震动开关
+    targetFrameRate: number;    // 目标帧率（60 / 30）
 }
 
+const DEFAULTS: SystemOption = {
+    enableMusic: true,
+    enableEffect: true,
+    enableVibrate: true,
+    targetFrameRate: 60,
+};
+
 export default class SystemSetting extends Singleton<SystemSetting>() {
-    private _options: SystemOption = {enableEffect: true, enableMusic: true}
+    private _options: SystemOption = {...DEFAULTS};
 
     protected constructor() {
         super();
-        // this.loadConfig();
     }
 
     public get options() {
@@ -34,15 +44,32 @@ export default class SystemSetting extends Singleton<SystemSetting>() {
         this.saveConfig();
     }
 
-    // 加载配置
+    public enableVibrate(enable: boolean) {
+        this._options.enableVibrate = enable;
+        this.saveConfig();
+    }
+
+    /** 设置目标帧率并立即应用 */
+    public setTargetFrameRate(fps: number) {
+        this._options.targetFrameRate = fps;
+        this.applyGraphics();
+        this.saveConfig();
+    }
+
+    /** 把图形相关设置应用到引擎（启动时调用一次） */
+    public applyGraphics() {
+        game.frameRate = this._options.targetFrameRate;
+    }
+
+    // 加载配置：整体读取 + 逐字段合并默认值（老档缺新字段不丢失默认行为）
     public loadConfig(): boolean {
         const data = IntegrationPlatform.instance.getStorage('system_setting');
-        if (data == null) {
+        if (data == null || typeof data !== 'object') {
             return false;
         }
 
-        this._options = data;
-
+        this._options = {...DEFAULTS, ...data};
+        this.applyGraphics();
         return true;
     }
 

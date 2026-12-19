@@ -1,0 +1,99 @@
+import {assetManager, director, game, sys} from "cc";
+
+import {Singleton} from "db://assets/resources/libs/utils/singleton";
+import {getEnv, getEnvConfig} from "db://assets/resources/common/scripts/configs/env_config";
+
+export interface DiagnosticItem {
+    name: string;
+    ok: boolean;
+    detail: string;
+}
+
+/**
+ * 运行时诊断（P3）：启动或排查问题时调用 Diagnostics.instance.run()，
+ * 返回逐项体检结果并输出到控制台。
+ * 检查项：环境配置 / storage 读写 / 引擎状态 / 已加载 bundle / 远端清单可达性（配了 CDN 才查）。
+ */
+export class Diagnostics extends Singleton<Diagnostics>() {
+    protected constructor() {
+        super();
+    }
+
+    public async run(): Promise<DiagnosticItem[]> {
+        const items: DiagnosticItem[] = [];
+
+        // 1. 引擎基本状态
+        items.push({
+            name: '引擎',
+            ok: game.frameRate > 0,
+            detail: `frameRate=${game.frameRate}, language=${sys.language}`,
+        });
+
+        // 2. 环境
+        const env = getEnv();
+        const conf = getEnvConfig();
+        items.push({
+            name: '环境',
+            ok: true,
+            detail: env === 'dev' ? `dev（全本地，无 CDN）` : `${env}, cdn=${conf.cdn}`,
+        });
+
+        // 3. storage 读写往返
+        const storageItem = await this.checkStorage();
+        items.push(storageItem);
+
+        // 4. 当前场景
+        const scene = director.getScene();
+        items.push({
+            name: '当前场景',
+            ok: scene != null,
+            detail: scene ? scene.name : '无',
+        });
+
+        // 5. 已加载 bundle
+        const loaded = Object.keys((assetManager as any).bundles || {});
+        items.push({
+            name: '已加载 bundle',
+            ok: loaded.length > 0,
+            detail: loaded.join(', ') || '无',
+        });
+
+        // 6. 远端清单可达性（配了 CDN 才查）
+        if (conf.cdn) {
+            items.push(await this.checkRemoteManifest(conf.cdn));
+        }
+
+        const failed = items.filter((i) => !i.ok);
+        console.log(`[诊断] ${items.length - failed.length}/${items.length} 项通过`);
+        for (const i of items) {
+            console.log(`  ${i.ok ? '✓' : '×'} ${i.name}: ${i.detail}`);
+        }
+        return items;
+    }
+
+    private async checkStorage(): Promise<DiagnosticItem> {
+        try {
+            const key = '__diagnostics_probe__';
+            sys.localStorage.setItem(key, 'ok');
+            const ok = sys.localStorage.getItem(key) === 'ok';
+            sys.localStorage.removeItem(key);
+            return {name: 'storage 读写', ok, detail: ok ? '正常' : '写入后读不到'};
+        } catch (e: any) {
+            return {name: 'storage 读写', ok: false, detail: e?.message || String(e)};
+        }
+    }
+
+    private checkRemoteManifest(cdn: string): Promise<DiagnosticItem> {
+        return new Promise((resolve) => {
+            const timer = setTimeout(() => resolve({name: '远端清单', ok: false, detail: `超时（${cdn}/manifest.json）`}), 5000);
+            assetManager.loadRemote<any>(`${cdn}/manifest.json`, (err, content) => {
+                clearTimeout(timer);
+                if (err || !content) {
+                    resolve({name: '远端清单', ok: false, detail: `不可达（${cdn}/manifest.json）`});
+                } else {
+                    resolve({name: '远端清单', ok: true, detail: `${Object.keys(content.bundles || {}).length} 个 bundle`});
+                }
+            });
+        });
+    }
+}

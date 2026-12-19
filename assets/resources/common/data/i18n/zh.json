@@ -1,0 +1,8 @@
+{
+  "lobby.title": "游戏大厅",
+  "lobby.gold": "金币：{n}",
+  "settings.music": "音乐：{on}",
+  "settings.effect": "音效：{on}",
+  "common.on": "开",
+  "common.off": "关"
+}

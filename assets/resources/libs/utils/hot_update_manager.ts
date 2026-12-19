@@ -1,7 +1,7 @@
 import {assetManager, error, log} from "cc";
 
 import {Singleton} from "db://assets/resources/libs/utils/singleton";
-import {ENV_CONFIG} from "db://assets/resources/common/scripts/configs/env_config";
+import {getEnvConfig} from "db://assets/resources/common/scripts/configs/env_config";
 
 const TAG = 'HotUpdateManager';
 const MAX_RETRY = 3;          // 远端加载重试次数
@@ -44,7 +44,7 @@ export class HotUpdateManager extends Singleton<HotUpdateManager>() {
      * @returns 是否加载成功
      */
     public loadBundle(bundleName: string, onDownloadProgress?: (cur: number, total: number) => void): Promise<boolean> {
-        const cdn = ENV_CONFIG.cdn;
+        const cdn = getEnvConfig().cdn;
         if (!cdn) {
             return this.tryLoad(bundleName, onDownloadProgress);
         }

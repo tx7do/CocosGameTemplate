@@ -9,6 +9,7 @@ import SystemSetting from "db://assets/resources/common/scripts/configs/system_c
 import {UserDataManager} from "db://assets/resources/common/scripts/configs/user_data";
 import {AudioName} from "db://assets/resources/common/scripts/configs/audio_list";
 import {SceneName} from "db://assets/resources/common/scripts/configs/scene_list";
+import {localization} from "db://assets/resources/libs/utils/localization";
 
 const {ccclass} = _decorator;
 
@@ -32,6 +33,7 @@ export class MainScene extends Component {
         // 加载数据
         SystemSetting.instance.loadConfig();
         UserDataManager.instance.loadUserData();
+        await localization.init();
 
         // 大厅 BGM
         await GameAudioManager.instance.playMusic(AudioName.MainBGM);
@@ -43,9 +45,9 @@ export class MainScene extends Component {
     // ---------- UI 搭建 ----------
 
     private _buildUI() {
-        this._makeLabel('游戏大厅', 56, COLOR_TEXT, 480);
+        this._makeLabel(localization.t('lobby.title'), 56, COLOR_TEXT, 480);
         // 存档消费方：展示金币（sample_game 加分写进存档，回大厅可见变化）
-        this._makeLabel(`金币：${UserDataManager.instance.gold}`, 30, COLOR_DIM, 380);
+        this._makeLabel(localization.t('lobby.gold', {n: UserDataManager.instance.gold}), 30, COLOR_DIM, 380);
 
         this._musicLabel = this._makeLabel(this._musicText(), 30, COLOR_DIM, -260);
         this._bindClick(this._musicLabel.node, this._toggleMusic);
@@ -95,11 +97,11 @@ export class MainScene extends Component {
     };
 
     private _musicText(): string {
-        return `音乐：${SystemSetting.instance.options.enableMusic ? '开' : '关'}`;
+        return localization.t('settings.music', {on: localization.t(SystemSetting.instance.options.enableMusic ? 'common.on' : 'common.off')});
     }
 
     private _effectText(): string {
-        return `音效：${SystemSetting.instance.options.enableEffect ? '开' : '关'}`;
+        return localization.t('settings.effect', {on: localization.t(SystemSetting.instance.options.enableEffect ? 'common.on' : 'common.off')});
     }
 
     // ---------- 代码搭 UI 的小工具 ----------

@@ -39,7 +39,13 @@ Cocos Dashboard → 打开本项目 → 打开 `splash` 场景 → Preview：
 | 热更链路（版本清单 / 重试 / 离线兜底，见 docs/HOTUPDATE.md） | `libs/utils/hot_update_manager.ts` + `tools/gen_bundle_manifest.js` |
 | 存档系统（双份冗余 / 损坏恢复 / 版本迁移 / 多槽位） | `libs/utils/save_system.ts` |
 | 用户数据（storage 封装：金币 / 游戏进度） | `resources/common/scripts/configs/user_data.ts` |
-| 系统设置（音乐 / 音效） | `configs/system_configs.ts` |
+| 系统设置（音乐 / 音效 / 震动 / 帧率，老档字段合并） | `configs/system_configs.ts` |
+| 事件总线（跨模块解耦） | `libs/utils/event_bus.ts` |
+| 多语言（zh/en 语言表 + 占位符 + 持久切换） | `libs/utils/localization.ts` + `common/data/i18n/` |
+| 游戏基座（调度器级暂停 / 结算面板 / 返回大厅） | `common/scripts/games/game_base.ts`（sample_game 已接入） |
+| 震动封装（受设置开关控制） | `libs/utils/haptics.ts` |
+| 运行时诊断（启动体检项） | `libs/utils/diagnostics.ts` |
+| 环境切换（本机覆盖，重启生效） | `configs/env_config.ts`（getEnv / setRuntimeEnv） |
 | 全屏适配 / 虚拟列表 / Tab 组 | `full_screen_adapter.ts` / `virtual_grid_list/` / `tab_button_group/` |
 | 最小可玩示例（可删可改） | `assets/bundles/sample_game/`（文字按钮加分 + 返回大厅，零图片依赖） |
 
@@ -93,8 +99,8 @@ assets/
 |------|------|
 | ~~P1 热更链路~~ ✅ | bundle 远程化 + 版本清单 + 失败重试 + 离线兜底（运行时已落地，见 docs/HOTUPDATE.md；真机验证待做） |
 | ~~P2 存档系统~~ ✅ | 双份冗余 / 损坏恢复 / 版本迁移 / 多槽位（`libs/utils/save_system.ts`，单测覆盖） |
-| ~~P3 工程化~~ 🟡 | `new_game` 脚手架 ✅ / 本地热更服务器 ✅ / 环境切换、诊断（待做） |
-| P4 体验件 | 多语言 / 事件总线 / 游戏基座（暂停 / 失败 / 结算）/ 设置补全（震动 / 帧率） |
+| ~~P3 工程化~~ ✅ | `new_game` 脚手架 ✅ / 本地热更服务器 ✅ / 环境切换 ✅ / 运行时诊断 ✅ |
+| ~~P4 体验件~~ ✅ | 多语言 ✅ / 事件总线 ✅ / 游戏基座 ✅ / 设置补全（震动 ✅ / 帧率 ✅） |
 | P5 安全（可选） | 清单签名——小游戏平台优先级低 |
 
 ## 已知边界（当前版本）
@@ -108,7 +114,7 @@ assets/
 ## 测试
 
 ```
-npm test        # Vitest 单测（28 项），Node 环境直跑，不需要打开 Creator
+npm test        # Vitest 单测（51 项 / 13 文件），Node 环境直跑，不需要打开 Creator
 ```
 
 - `tests/conventions.test.ts`：容器契约（清单 ↔ bundle 目录 ↔ 入口场景 ↔ 音频文件 一一对应）

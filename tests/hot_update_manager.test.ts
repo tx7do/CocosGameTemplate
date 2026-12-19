@@ -13,19 +13,32 @@ const state = {
     loadRemoteImpl: ((_url: string, cb: LoadRemoteCb) => cb(null, {bundles: {}})) as any,
 };
 
-vi.mock('cc', () => ({
-    assetManager: {
+vi.mock('cc', () => {
+    // 用通用桩打底（utils/scene_manager 等传递依赖需要 sys/view/resources 等符号）
+    const stub: any = {
+        sys: {localStorage: {getItem: () => null, setItem: () => {}}, platform: '', Platform: {}},
+        view: {},
+        resources: {},
+        Asset: class {},
+        AssetManager: class {},
+        JsonAsset: class {},
+        error: vi.fn(),
+        log: vi.fn(),
+        warn: vi.fn(),
+    };
+    stub.assetManager = {
         loadBundle: (...args: any[]) => state.loadBundleImpl(...args),
         loadRemote: (...args: any[]) => state.loadRemoteImpl(...args),
         getBundle: () => ({}),
-    },
-    error: vi.fn(),
-    log: vi.fn(),
-}));
+    };
+    return stub;
+});
 
 vi.mock('../assets/resources/common/scripts/configs/env_config', () => ({
     CURRENT_ENV: 'prod',
     ENV_CONFIG: {cdn: 'https://cdn.test'},
+    getEnv: () => 'prod',
+    getEnvConfig: () => ({cdn: 'https://cdn.test'}),
 }));
 
 async function freshManager() {
