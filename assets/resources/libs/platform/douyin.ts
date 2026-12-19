@@ -212,11 +212,12 @@ export class DouYinApplet implements IAppletPlatform {
 
     public share(opts: IShareOptions): Promise<boolean> {
         return new Promise((resolve) => {
-            if (!tt.shareAppMessage) {
+            const ttAny = tt as any;
+            if (!ttAny.shareAppMessage) {
                 resolve(false);
                 return;
             }
-            tt.shareAppMessage({title: opts.title, imageUrl: opts.imageUrl, query: opts.query});
+            ttAny.shareAppMessage({title: opts.title, imageUrl: opts.imageUrl, query: opts.query});
             resolve(true);
         });
     }

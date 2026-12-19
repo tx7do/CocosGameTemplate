@@ -36,7 +36,7 @@ export class GameSceneManager extends Singleton<GameSceneManager>() {
     private _data: SceneData;
 
     private _isLoadingScene = false;
-    private _countDownTimer: number;
+    private _countDownTimer: ReturnType<typeof setTimeout> | null = null;
     private _loadSceneTimeout = 10 * 1000;
 
     protected constructor() {

@@ -17,7 +17,7 @@ export class LoadingOverlay extends Component {
     private _tip: Label = null;
     private _sceneName: string;
     private _bundleName: string;
-    private _failTimer: number = -1;
+    private _failTimer: ReturnType<typeof setTimeout> | -1 = -1;
     private _done: boolean = false;
 
     /**

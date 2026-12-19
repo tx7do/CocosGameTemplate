@@ -118,7 +118,7 @@ export class HotUpdateManager extends Singleton<HotUpdateManager>() {
 
         return new Promise((resolve, reject) => {
             const timer = setTimeout(() => reject(new Error('timeout')), MANIFEST_TIMEOUT);
-            assetManager.loadRemote<BundleManifest>(`${cdn}/manifest.json`, (err, content) => {
+            assetManager.loadRemote(`${cdn}/manifest.json`, (err, content) => {
                 clearTimeout(timer);
                 if (err || !content) {
                     this._manifestFetched = true;
@@ -127,7 +127,7 @@ export class HotUpdateManager extends Singleton<HotUpdateManager>() {
                 }
 
                 // 清单签名校验（P5）：配置了密钥才校验；校验失败视为清单不可信 → 走本地兜底
-                const {sig, ...payload} = content;
+                const {sig, ...payload} = content as any;
                 if (!verifyManifestHmac(payload, sig, MANIFEST_KEY)) {
                     this._manifestFetched = true;
                     error(TAG, 'manifest signature mismatch, refuse remote manifest');
@@ -135,7 +135,7 @@ export class HotUpdateManager extends Singleton<HotUpdateManager>() {
                     return;
                 }
 
-                this._manifest = payload;
+                this._manifest = content as unknown as BundleManifest;
                 this._manifestFetched = true;
                 log(TAG, `manifest loaded: ${Object.keys(payload.bundles || {}).length} bundles`);
                 resolve();

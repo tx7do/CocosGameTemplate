@@ -27,7 +27,7 @@ export class FakeNode {
     parent: FakeNode | null = null;
     children: FakeNode[] = [];
     private _comps: any[] = [];
-    private _handlers: Record<string, Array<{fn: any; target: any}>> = {};
+    private _handlers: Record<string, Array<{fn: any; target?: any; tgt?: any}>> = {};
     x = 0;
     y = 0;
 

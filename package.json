@@ -9,7 +9,9 @@
   },
   "devDependencies": {
     "@douyin-microapp/typings": "^1.2.2",
+    "@types/node": "^26.6.12",
     "minigame-api-typings": "^3.8.4",
+    "typescript": "^7.1.2",
     "vitest": "^2.1.9"
   },
   "scripts": {
@@ -19,6 +21,7 @@
     "serve": "node tools/serve_hotupdate.js",
     "deploy": "node tools/deploy.js",
     "size": "node tools/report_bundle_size.js",
-    "size:strict": "node tools/report_bundle_size.js --strict"
+    "size:strict": "node tools/report_bundle_size.js --strict",
+    "typecheck": "tsc --noEmit -p tsconfig.typecheck.json"
   }
 }

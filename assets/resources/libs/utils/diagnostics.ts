@@ -25,7 +25,7 @@ export class Diagnostics extends Singleton<Diagnostics>() {
         // 1. 引擎基本状态
         items.push({
             name: '引擎',
-            ok: game.frameRate > 0,
+            ok: Number(game.frameRate) > 0,
             detail: `frameRate=${game.frameRate}, language=${sys.language}`,
         });
 

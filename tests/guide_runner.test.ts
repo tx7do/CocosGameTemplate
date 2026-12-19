@@ -38,7 +38,7 @@ describe('GuideRunner（新手引导）', () => {
         const canvas = new FakeNode();
 
         expect(G.done('g1')).toBe(false);
-        expect(G.begin(canvas, {key: 'g1', steps: [{text: 's1'}, {text: 's2'}]})).toBe(true);
+        expect(G.begin(canvas as any, {key: 'g1', steps: [{text: 's1'}, {text: 's2'}]})).toBe(true);
         expect(find(canvas, 'guide_panel')).toBeTruthy();
         expect((find(canvas, 'guide_tip')!.getComponent(FakeLabelShim) as any).string).toContain('s1');
 
@@ -52,7 +52,7 @@ describe('GuideRunner（新手引导）', () => {
         expect(find(canvas, 'guide_panel')).toBeNull();
 
         // 再次 begin 直接跳过
-        expect(G.begin(canvas, {key: 'g1', steps: [{text: 's1'}]})).toBe(false);
+        expect(G.begin(canvas as any, {key: 'g1', steps: [{text: 's1'}]})).toBe(false);
     });
 
     it('tap 触发：点击指定节点进入下一步', async () => {
@@ -60,7 +60,7 @@ describe('GuideRunner（新手引导）', () => {
         const canvas = new FakeNode();
         const btn = new FakeNode('btn');
 
-        G.begin(canvas, {key: 'g2', steps: [{text: '点按钮', trigger: {tap: btn}}, {text: 's2'}]});
+        G.begin(canvas as any, {key: 'g2', steps: [{text: '点按钮', trigger: {tap: btn as any}}, {text: 's2'}]});
         btn.trigger('touch_end');
         expect((find(canvas, 'guide_tip')!.getComponent(FakeLabelShim) as any).string).toContain('s2');
     });
@@ -70,7 +70,7 @@ describe('GuideRunner（新手引导）', () => {
         const canvas = new FakeNode();
         const {eventBus} = await import('../assets/resources/libs/utils/event_bus');
 
-        G.begin(canvas, {key: 'g3', steps: [{text: '等事件', trigger: {event: 't:x'}}, {text: 's2'}]});
+        G.begin(canvas as any, {key: 'g3', steps: [{text: '等事件', trigger: {event: 't:x'}}, {text: 's2'}]});
         eventBus.emit('t:x');
         expect((find(canvas, 'guide_tip')!.getComponent(FakeLabelShim) as any).string).toContain('s2');
     });
@@ -78,7 +78,7 @@ describe('GuideRunner（新手引导）', () => {
     it('skip 立即完成并持久化', async () => {
         const G = await fresh();
         const canvas = new FakeNode();
-        G.begin(canvas, {key: 'g4', steps: [{text: 's1'}, {text: 's2'}, {text: 's3'}]});
+        G.begin(canvas as any, {key: 'g4', steps: [{text: 's1'}, {text: 's2'}, {text: 's3'}]});
         G.skip();
         expect(G.done('g4')).toBe(true);
         expect(find(canvas, 'guide_panel')).toBeNull();
@@ -86,7 +86,7 @@ describe('GuideRunner（新手引导）', () => {
 
     it('空步骤表 begin 返回 false', async () => {
         const G = await fresh();
-        expect(G.begin(new FakeNode(), {key: 'g5', steps: []})).toBe(false);
+        expect(G.begin(new FakeNode() as any, {key: 'g5', steps: []})).toBe(false);
     });
 });
 

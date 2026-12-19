@@ -1,3 +1,5 @@
+import {JsonAsset} from "cc";
+
 import {Singleton} from "db://assets/resources/libs/utils/singleton";
 import {resLoader} from "db://assets/resources/libs/utils/res/res_loader";
 import {IntegrationPlatform} from "db://assets/resources/libs/platform/integration";
@@ -27,12 +29,12 @@ export class Localization extends Singleton<Localization>() {
      */
     public async init(langs: Language[] = [DEFAULT_LANG, 'en']) {
         for (const lang of langs) {
-            const [table, err] = await resLoader.asyncLoad<any>('resources', `common/data/i18n/${lang}`, Object);
+            const [table, err] = await resLoader.asyncLoad<JsonAsset>('resources', `common/data/i18n/${lang}`, JsonAsset);
             if (err || !table) {
                 console.warn(`[i18n] 语言表缺失: ${lang}`);
                 continue;
             }
-            this._tables[lang] = table.json || table;
+            this._tables[lang] = (table.json || table) as Record<string, string>;
         }
         this._lang = IntegrationPlatform.instance.getStorage(LANG_KEY) || DEFAULT_LANG;
         if (!this._tables[this._lang]) {

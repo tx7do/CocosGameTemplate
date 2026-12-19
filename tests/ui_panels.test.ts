@@ -47,7 +47,7 @@ async function setup() {
         localization: loc.localization,
         SettingsPanel: panel.SettingsPanel,
         DebugHud: hud.DebugHud,
-        canvas: new FakeNode(),
+        canvas: new FakeNode() as any,
     };
 }
 

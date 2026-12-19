@@ -37,7 +37,7 @@ describe('BGM 淡入淡出', () => {
         const {M} = await fresh();
         const p = M.playMusic('common/audios/bgm_main');
         await vi.advanceTimersByTimeAsync(10);
-        const src = M.audioSource as FakeAudioSource;
+        const src = M.audioSource as unknown as FakeAudioSource;
         expect(src.volume).toBeLessThan(0.2);
         await vi.advanceTimersByTimeAsync(1300);
         await p;
@@ -53,7 +53,7 @@ describe('BGM 淡入淡出', () => {
 
         M.stopMusic();
         await vi.advanceTimersByTimeAsync(900);
-        const src = M.audioSource as FakeAudioSource;
+        const src = M.audioSource as unknown as FakeAudioSource;
         expect(src.volume).toBe(0);
         expect(src.stopped).toBe(true);
     });
@@ -62,7 +62,7 @@ describe('BGM 淡入淡出', () => {
         const {M, Sys} = await fresh();
         Sys.instance.enableMusic(false);
         await M.playMusic('common/audios/bgm_main');
-        const src = M.audioSource as FakeAudioSource;
+        const src = M.audioSource as unknown as FakeAudioSource;
         expect(src.stopped).toBe(true); // stop() 之后没有 play
     });
 });

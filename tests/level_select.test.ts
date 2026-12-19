@@ -13,7 +13,7 @@ async function fresh() {
     return mod.LevelSelectPanel;
 }
 
-const opts = (over: Partial<{total: number; unlocked: number}> = {}) => ({
+const opts = (over: Partial<{total: number; unlocked: number; onPick: (i: number) => void}> = {}) => ({
     total: 6,
     unlocked: 2,
     onPick: vi.fn(),

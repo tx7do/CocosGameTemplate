@@ -9,6 +9,7 @@ import {LevelSelectPanel} from "db://assets/resources/common/scripts/widgets/lev
 import UserDataManager from "db://assets/resources/common/scripts/configs/user_data";
 import {AudioName} from "db://assets/resources/common/scripts/configs/audio_list";
 import {localization} from "db://assets/resources/libs/utils/localization";
+import {GuideRunner} from "db://assets/resources/libs/utils/guide_runner";
 
 const {ccclass, property} = _decorator;
 

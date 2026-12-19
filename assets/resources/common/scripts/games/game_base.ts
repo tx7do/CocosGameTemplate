@@ -64,7 +64,7 @@ export class GameBase extends Component {
             if (comp === this) {
                 continue;
             }
-            scheduler.pauseTarget(comp);
+            scheduler.pauseTarget(comp as any);
             this._frozenTargets.push(comp);
         }
 

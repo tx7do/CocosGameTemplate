@@ -15,7 +15,7 @@ export class DebugHud {
     private static _label: Label = null;
     private static _frames = 0;
     private static _fps = 0;
-    private static _timer: any = -1;
+    private static _timer: ReturnType<typeof setInterval> | -1 = -1;
 
     private static _onUpdate = () => {
         this._frames++;
