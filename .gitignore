@@ -31,3 +31,6 @@ assets/resources/libs/components/
 
 # deploy 真实配置（含服务器信息，不入库）
 deploy.config.json
+
+# 防错位产物再入库（曾误生成 libs/dropdown 并被误提交）
+assets/resources/libs/dropdown/
