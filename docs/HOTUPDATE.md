@@ -30,6 +30,19 @@ node tools/gen_bundle_manifest.js        HotUpdateManager.loadBundle
 - **清单失败静默**：拉不到清单不阻塞进游戏，走本地兜底
 - **进度**：加载覆盖层分两段显示「下载中」（远端拉 bundle）→「加载中」（预加载场景）
 
+## 清单签名（P5，可选）
+
+防止 CDN 清单被篡改/误发：签名工具给 manifest.json 追加 `sig` 字段（HMAC-SHA256），运行时校验失败即拒绝清单并走本地兜底。
+
+```
+node tools/sign_manifest.js --genkey    # 生成随机密钥写进 configs/manifest_key.ts，然后自动签名
+node tools/sign_manifest.js             # 之后每次构建：先 gen_bundle_manifest 再 sign
+```
+
+- 密钥留空 = 不校验（默认关闭，向后兼容）；填了密钥后**每次构建都要重跑签名工具**
+- 防护等级：防 CDN 篡改/误发；HMAC 为对称签名，不防能逆向客户端的攻击者（需要更强时换 ed25519 非对称）
+- 正确性保障：纯 TS 的 SHA-256/HMAC 实现由 `tests/manifest_sign.test.ts` 与 Node crypto 多向量交叉验证
+
 ## 已知边界
 
 - Web/小游戏端的远程 bundle 缓存策略由各平台容器决定；原生端缓存路径由 Creator 管理

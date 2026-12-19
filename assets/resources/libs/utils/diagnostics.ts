@@ -1,4 +1,4 @@
-import {assetManager, director, game, sys} from "cc";
+import {assetManager, director, game, Label, Node, sys} from "cc";
 
 import {Singleton} from "db://assets/resources/libs/utils/singleton";
 import {getEnv, getEnvConfig} from "db://assets/resources/common/scripts/configs/env_config";
@@ -69,6 +69,47 @@ export class Diagnostics extends Singleton<Diagnostics>() {
             console.log(`  ${i.ok ? '✓' : '×'} ${i.name}: ${i.detail}`);
         }
         return items;
+    }
+
+    /**
+     * 诊断面板：跑完体检把结果渲染到 parent 上（点面板任意处关闭）。
+     * 适合真机排查时挂到当前场景的 Canvas 上调一下。
+     */
+    public showPanel(parent: Node) {
+        this.run().then((items) => {
+            if (!parent || !parent.isValid) {
+                return;
+            }
+            const panel = new Node('diagnostics_panel');
+            parent.addChild(panel);
+
+            const passed = items.filter((i) => i.ok).length;
+            const title = new Node('title');
+            const titleLabel = title.addComponent(Label);
+            titleLabel.string = `诊断 ${passed}/${items.length} 通过（点按关闭）`;
+            titleLabel.fontSize = 30;
+            titleLabel.lineHeight = 38;
+            title.setPosition(0, 420, 0);
+            panel.addChild(title);
+
+            let y = 320;
+            for (const item of items) {
+                const node = new Node('item');
+                const label = node.addComponent(Label);
+                label.string = `${item.ok ? '✓' : '×'} ${item.name}: ${item.detail}`.slice(0, 60);
+                label.fontSize = 22;
+                label.lineHeight = 28;
+                node.setPosition(0, y, 0);
+                panel.addChild(node);
+                y -= 56;
+            }
+
+            panel.on(Node.EventType.TOUCH_END, () => {
+                if (panel.isValid) {
+                    panel.destroy();
+                }
+            }, this);
+        });
     }
 
     private async checkStorage(): Promise<DiagnosticItem> {

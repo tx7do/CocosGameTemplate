@@ -2,6 +2,8 @@ import {assetManager, error, log} from "cc";
 
 import {Singleton} from "db://assets/resources/libs/utils/singleton";
 import {getEnvConfig} from "db://assets/resources/common/scripts/configs/env_config";
+import {MANIFEST_KEY} from "db://assets/resources/common/scripts/configs/manifest_key";
+import {verifyManifestHmac} from "./manifest_sign";
 
 const TAG = 'HotUpdateManager';
 const MAX_RETRY = 3;          // 远端加载重试次数
@@ -123,9 +125,19 @@ export class HotUpdateManager extends Singleton<HotUpdateManager>() {
                     reject(err || new Error('empty manifest'));
                     return;
                 }
-                this._manifest = content;
+
+                // 清单签名校验（P5）：配置了密钥才校验；校验失败视为清单不可信 → 走本地兜底
+                const {sig, ...payload} = content;
+                if (!verifyManifestHmac(payload, sig, MANIFEST_KEY)) {
+                    this._manifestFetched = true;
+                    error(TAG, 'manifest signature mismatch, refuse remote manifest');
+                    reject(new Error('signature mismatch'));
+                    return;
+                }
+
+                this._manifest = payload;
                 this._manifestFetched = true;
-                log(TAG, `manifest loaded: ${Object.keys(content.bundles || {}).length} bundles`);
+                log(TAG, `manifest loaded: ${Object.keys(payload.bundles || {}).length} bundles`);
                 resolve();
             });
         });
