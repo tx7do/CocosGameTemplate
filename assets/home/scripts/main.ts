@@ -44,6 +44,8 @@ export class MainScene extends Component {
 
     private _buildUI() {
         this._makeLabel('游戏大厅', 56, COLOR_TEXT, 480);
+        // 存档消费方：展示金币（sample_game 加分写进存档，回大厅可见变化）
+        this._makeLabel(`金币：${UserDataManager.instance.gold}`, 30, COLOR_DIM, 380);
 
         this._musicLabel = this._makeLabel(this._musicText(), 30, COLOR_DIM, -260);
         this._bindClick(this._musicLabel.node, this._toggleMusic);
@@ -75,7 +77,14 @@ export class MainScene extends Component {
 
     private _toggleMusic = async () => {
         await GameAudioManager.instance.playAudio(AudioName.UiClick);
-        SystemSetting.instance.enableMusic(!SystemSetting.instance.options.enableMusic);
+        const enable = !SystemSetting.instance.options.enableMusic;
+        SystemSetting.instance.enableMusic(enable);
+        // 即时生效：关→停 BGM，开→恢复
+        if (enable) {
+            GameAudioManager.instance.resumeMusic();
+        } else {
+            GameAudioManager.instance.stop();
+        }
         this._musicLabel.string = this._musicText();
     };
 

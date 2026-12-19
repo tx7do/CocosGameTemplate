@@ -1,4 +1,4 @@
-import {_decorator, Component, director, Label} from 'cc';
+import {_decorator, Component, director, error, Label} from 'cc';
 
 import {GameSceneManager} from "db://assets/resources/libs/utils/scene_manager";
 import {IntegrationPlatform} from "db://assets/resources/libs/platform/integration";
@@ -29,7 +29,14 @@ export class SplashScene extends Component {
         }
     }
 
-    private _onLoaded() {
+    private _onLoaded(err?: Error) {
+        if (err) {
+            error('preload main scene failed:', err);
+            if (this.tip != null) {
+                this.tip.string = '加载失败';
+            }
+            return;
+        }
         GameSceneManager.instance.startScene(SceneName.Main);
     }
 }

@@ -13,6 +13,7 @@ export class LoadingOverlay extends Component {
     private _tip: Label = null;
     private _sceneName: string;
     private _bundleName: string;
+    private _failTimer: number = -1;
 
     /**
      * 在 parent 下创建覆盖层并开始预加载场景
@@ -37,6 +38,17 @@ export class LoadingOverlay extends Component {
         this._bundleName = bundleName;
 
         this._buildUI();
+
+        // 兜底：加载异常卡死时 15 秒后销毁覆盖层，避免永远停在「加载中」
+        this._failTimer = setTimeout(() => {
+            if (this.node == null || !this.node.isValid) {
+                return;
+            }
+            if (this._tip != null) {
+                this._tip.string = '加载失败，请重试';
+            }
+            this.scheduleOnce(() => this.node.destroy(), 1.5);
+        }, 15 * 1000);
 
         if (bundleName == 'resources') {
             director.preloadScene(sceneName, this._onProgress.bind(this), this._onLoaded.bind(this));
@@ -73,10 +85,21 @@ export class LoadingOverlay extends Component {
     }
 
     private _onLoaded() {
+        if (this._failTimer !== -1) {
+            clearTimeout(this._failTimer);
+            this._failTimer = -1;
+        }
         GameSceneManager.instance.startScene(this._sceneName, this._bundleName, {
             onSceneLaunched: () => {
                 this.node.destroy();
             }
         });
+    }
+
+    protected onDestroy() {
+        if (this._failTimer !== -1) {
+            clearTimeout(this._failTimer);
+            this._failTimer = -1;
+        }
     }
 }
