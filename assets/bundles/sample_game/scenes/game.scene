@@ -269,16 +269,16 @@
     },
     "_enabled": true,
     "__prefab": null,
-    "_scoreLabel": {
+    "_id": "",
+    "scoreLabel": {
       "__id__": 9
     },
-    "_addBtn": {
+    "addBtn": {
       "__id__": 10
     },
-    "_backBtn": {
+    "backBtn": {
       "__id__": 13
-    },
-    "_id": ""
+    }
   },
   {
     "__type__": "cc.Node",

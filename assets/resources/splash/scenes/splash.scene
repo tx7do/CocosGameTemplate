@@ -350,10 +350,10 @@
     },
     "_enabled": true,
     "__prefab": null,
-    "_tip": {
+    "_id": "",
+    "tip": {
       "__id__": 7
-    },
-    "_id": ""
+    }
   },
   {
     "__type__": "cc.UITransform",

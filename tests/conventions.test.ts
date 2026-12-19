@@ -48,6 +48,43 @@ describe('游戏矩阵约定', () => {
         }
     });
 
+    it('手写场景的自定义组件属性键不得带下划线前缀（@property 公开字段序列化键无 _）', () => {
+        // 违反此约定 → 反序列化按错键找不到 → 运行时属性为 null（曾致 sample_main 崩溃）
+        const check = (dir: string) => {
+            for (const f of fs.readdirSync(dir)) {
+                const p = path.join(dir, f);
+                if (fs.statSync(p).isDirectory()) {
+                    check(p);
+                    continue;
+                }
+                if (!f.endsWith('.scene') && !f.endsWith('.prefab')) {
+                    continue;
+                }
+                const d = JSON.parse(fs.readFileSync(p, 'utf-8'));
+                for (const o of Array.isArray(d) ? d : []) {
+                    if (typeof o !== 'object' || o === null || typeof o.__type__ !== 'string') {
+                        continue;
+                    }
+                    if (o.__type__.startsWith('cc.') || o.__type__.startsWith('CC')) {
+                        continue; // 引擎内部属性大量使用下划线，合法
+                    }
+                    for (const k of Object.keys(o)) {
+                        const suspicious = Boolean(
+                            k.startsWith('_') && o[k] && typeof o[k] === 'object' && '__id__' in o[k],
+                        );
+                        expect(
+                            suspicious,
+                            `${path.relative(ROOT, p)} 组件 ${o.__type__} 属性键 "${k}" 带下划线（应为 "${k.slice(1)}"）`,
+                        ).toBe(false);
+                    }
+                }
+            }
+        };
+        check(path.join(ROOT, 'assets/bundles'));
+        check(path.join(ROOT, 'assets/resources/splash'));
+        check(path.join(ROOT, 'assets/home/scenes'));
+    });
+
     it('场景清单（scene_list）里的每个场景文件都存在', async () => {
         const mod = await import('../assets/resources/common/scripts/configs/scene_list');
         const candidates: Array<[string, string]> = [
