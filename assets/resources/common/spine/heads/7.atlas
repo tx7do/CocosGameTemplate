@@ -1,0 +1,55 @@
+
+7.png
+size: 294,516
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+1
+  rotate: true
+  xy: 192, 40
+  size: 126, 100
+  orig: 126, 100
+  offset: 0, 0
+  index: -1
+2
+  rotate: false
+  xy: 2, 40
+  size: 167, 38
+  orig: 167, 38
+  offset: 0, 0
+  index: -1
+3
+  rotate: false
+  xy: 2, 2
+  size: 144, 36
+  orig: 144, 36
+  offset: 0, 0
+  index: -1
+4
+  rotate: false
+  xy: 2, 80
+  size: 188, 86
+  orig: 188, 86
+  offset: 0, 0
+  index: -1
+5
+  rotate: true
+  xy: 2, 217
+  size: 297, 280
+  orig: 297, 280
+  offset: 0, 0
+  index: -1
+6
+  rotate: false
+  xy: 2, 168
+  size: 276, 47
+  orig: 276, 47
+  offset: 0, 0
+  index: -1
+7
+  rotate: true
+  xy: 148, 3
+  size: 35, 83
+  orig: 36, 83
+  offset: 1, 0
+  index: -1

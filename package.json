@@ -1,0 +1,14 @@
+{
+  "name": "cocos_game_template",
+  "uuid": "08aab79d-d4a6-4cf4-99fd-764680f06f5b",
+  "creator": {
+    "version": "3.8.8",
+    "registry": {
+      "remote": {}
+    }
+  },
+  "devDependencies": {
+    "@douyin-microapp/typings": "^1.2.2",
+    "minigame-api-typings": "^3.8.4"
+  }
+}

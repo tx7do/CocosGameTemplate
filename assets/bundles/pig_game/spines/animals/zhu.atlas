@@ -1,0 +1,104 @@
+
+zhu.png
+size: 233,267
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+chibang
+  rotate: true
+  xy: 136, 2
+  size: 64, 51
+  orig: 64, 51
+  offset: 0, 0
+  index: -1
+jinweiba
+  rotate: false
+  xy: 209, 237
+  size: 22, 28
+  orig: 22, 28
+  offset: 0, 0
+  index: -1
+jinzhu
+  rotate: false
+  xy: 69, 151
+  size: 71, 114
+  orig: 71, 114
+  offset: 0, 0
+  index: -1
+paoyy
+  rotate: false
+  xy: 2, 134
+  size: 65, 131
+  orig: 65, 131
+  offset: 0, 0
+  index: -1
+yunxuan_01
+  rotate: true
+  xy: 136, 68
+  size: 81, 79
+  orig: 82, 79
+  offset: 0, 0
+  index: -1
+yunxuan_02
+  rotate: true
+  xy: 189, 21
+  size: 45, 39
+  orig: 47, 41
+  offset: 1, 1
+  index: -1
+zhanyy
+  rotate: false
+  xy: 2, 2
+  size: 65, 130
+  orig: 65, 130
+  offset: 0, 0
+  index: -1
+zhu
+  rotate: false
+  xy: 69, 39
+  size: 65, 110
+  orig: 65, 110
+  offset: 0, 0
+  index: -1
+zhuhou1
+  rotate: false
+  xy: 69, 6
+  size: 15, 31
+  orig: 15, 31
+  offset: 0, 0
+  index: -1
+zhuhou2
+  rotate: true
+  xy: 189, 4
+  size: 15, 31
+  orig: 15, 31
+  offset: 0, 0
+  index: -1
+zhuqian1
+  rotate: false
+  xy: 209, 204
+  size: 15, 31
+  orig: 15, 31
+  offset: 0, 0
+  index: -1
+zhuqian2
+  rotate: false
+  xy: 86, 6
+  size: 15, 31
+  orig: 15, 31
+  offset: 0, 0
+  index: -1
+zhuwei
+  rotate: false
+  xy: 103, 14
+  size: 18, 23
+  orig: 18, 23
+  offset: 0, 0
+  index: -1
+zhuyun
+  rotate: false
+  xy: 142, 155
+  size: 65, 110
+  orig: 65, 110
+  offset: 0, 0
+  index: -1

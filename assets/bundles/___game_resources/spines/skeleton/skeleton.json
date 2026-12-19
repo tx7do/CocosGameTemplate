@@ -1,0 +1,88 @@
+{
+  "skeleton": { "hash": "ADdNPS3UwEyX2kjhVRu7g3tRJ3A", "spine": "3.6.53", "width": 200, "height": 200, "images": "./images/" },
+  "bones": [
+    { "name": "root" },
+    { "name": "骨骼", "parent": "root" }
+  ],
+  "slots": [
+    { "name": "smoke1", "bone": "root", "attachment": "smoke1" },
+    { "name": "quan2", "bone": "骨骼", "attachment": "quan2" }
+  ],
+  "skins": {
+    "default": {
+      "quan2": {
+        "quan2": { "scaleX": 0.798, "scaleY": 0.798, "width": 176, "height": 176 }
+      },
+      "smoke1": {
+        "smoke1": { "width": 200, "height": 200 },
+        "smoke2": { "width": 200, "height": 200 },
+        "smoke3": { "width": 200, "height": 200 },
+        "smoke4": { "width": 200, "height": 200 },
+        "smoke5": { "width": 200, "height": 200 },
+        "smoke6": { "width": 200, "height": 200 },
+        "smoke7": { "width": 200, "height": 200 },
+        "smoke8": { "width": 200, "height": 200 },
+        "smoke9": { "width": 200, "height": 200 },
+        "smoke10": { "width": 200, "height": 200 },
+        "smoke11": { "width": 200, "height": 200 },
+        "smoke12": { "width": 200, "height": 200 },
+        "smoke13": { "width": 200, "height": 200 },
+        "smoke14": { "width": 200, "height": 200 },
+        "smoke15": { "width": 200, "height": 200 },
+        "smoke16": { "width": 200, "height": 200 },
+        "smoke17": { "width": 200, "height": 200 },
+        "smoke18": { "width": 200, "height": 200 },
+        "smoke19": { "width": 200, "height": 200 },
+        "smoke20": { "width": 200, "height": 200 },
+        "smoke21": { "width": 200, "height": 200 }
+      }
+    }
+  },
+  "animations": {
+    "animation": {
+      "slots": {
+        "quan2": {
+          "color": [
+            { "time": 0.2333, "color": "ffffffff" },
+            { "time": 0.4, "color": "ffffff00" }
+          ]
+        },
+        "smoke1": {
+          "attachment": [
+            { "time": 0, "name": "smoke1" },
+            { "time": 0.0333, "name": "smoke2" },
+            { "time": 0.0667, "name": "smoke3" },
+            { "time": 0.1, "name": "smoke4" },
+            { "time": 0.1333, "name": "smoke5" },
+            { "time": 0.1667, "name": "smoke6" },
+            { "time": 0.2, "name": "smoke7" },
+            { "time": 0.2333, "name": "smoke8" },
+            { "time": 0.2667, "name": "smoke9" },
+            { "time": 0.3, "name": "smoke10" },
+            { "time": 0.3333, "name": "smoke11" },
+            { "time": 0.3667, "name": "smoke12" },
+            { "time": 0.4, "name": "smoke13" },
+            { "time": 0.4333, "name": "smoke14" },
+            { "time": 0.4667, "name": "smoke15" },
+            { "time": 0.5, "name": "smoke16" },
+            { "time": 0.5333, "name": "smoke17" },
+            { "time": 0.5667, "name": "smoke18" },
+            { "time": 0.6, "name": "smoke19" },
+            { "time": 0.6333, "name": "smoke20" },
+            { "time": 0.6667, "name": "smoke21" },
+            { "time": 0.7, "name": null }
+          ]
+        }
+      },
+      "bones": {
+        "骨骼": {
+          "scale": [
+            { "time": 0, "x": 0.045, "y": 0.045 },
+            { "time": 0.1333, "x": 0.515, "y": 0.515 },
+            { "time": 0.4, "x": 0.623, "y": 0.623 }
+          ]
+        }
+      }
+    }
+  }
+}

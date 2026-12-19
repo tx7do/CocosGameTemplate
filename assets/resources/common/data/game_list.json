@@ -1,0 +1,10 @@
+[
+  {
+    "id": 1001,
+    "name": "救救这只猪",
+    "icon": "",
+    "scene": "pig_game",
+    "hot": true,
+    "newest": true
+  }
+]

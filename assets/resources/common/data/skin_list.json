@@ -1,0 +1,9 @@
+[
+  {"id": 6, "name": "王王", "head": "6", "getWay": "present", "price": 0},
+  {"id": 7, "name": "牛牛", "head": "7", "getWay": "score", "price": 80},
+  {"id": 5, "name": "龙龙", "head": "5", "getWay": "score", "price": 100},
+  {"id": 4, "name": "酷酷", "head": "4", "getWay": "score", "price": 120},
+  {"id": 3, "name": "傻傻", "head": "3", "getWay": "score", "price": 180},
+  {"id": 2, "name": "呆呆", "head": "2", "getWay": "score", "price": 300},
+  {"id": 1, "name": "笨笨", "head": "1", "getWay": "score", "price": 250}
+]

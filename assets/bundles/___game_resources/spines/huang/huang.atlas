@@ -1,0 +1,27 @@
+
+huang.png
+size: 256,256
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+qain2
+  rotate: false
+  xy: 133, 162
+  size: 91, 91
+  orig: 91, 91
+  offset: 0, 0
+  index: -1
+quan1
+  rotate: false
+  xy: 2, 2
+  size: 120, 120
+  orig: 120, 120
+  offset: 0, 0
+  index: -1
+quan3
+  rotate: false
+  xy: 2, 124
+  size: 129, 129
+  orig: 129, 129
+  offset: 0, 0
+  index: -1

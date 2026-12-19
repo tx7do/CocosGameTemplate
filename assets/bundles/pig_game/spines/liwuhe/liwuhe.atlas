@@ -1,0 +1,26 @@
+liwuhe.png
+size: 256,128
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+chiban1
+  rotate: true
+  xy: 2, 2
+  size: 37, 49
+  orig: 37, 49
+  offset: 0, 0
+  index: -1
+chiban2
+  rotate: false
+  xy: 90, 82
+  size: 41, 43
+  orig: 41, 43
+  offset: 0, 0
+  index: -1
+liwuhe
+  rotate: false
+  xy: 2, 41
+  size: 86, 84
+  orig: 86, 84
+  offset: 0, 0
+  index: -1

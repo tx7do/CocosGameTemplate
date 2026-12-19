@@ -1,0 +1,27 @@
+
+laba.png
+size: 256,256
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+laba2
+  rotate: true
+  xy: 2, 2
+  size: 53, 107
+  orig: 53, 107
+  offset: 0, 0
+  index: -1
+laba22
+  rotate: false
+  xy: 2, 57
+  size: 252, 153
+  orig: 252, 153
+  offset: 0, 0
+  index: -1
+laba222
+  rotate: true
+  xy: 111, 3
+  size: 52, 108
+  orig: 52, 108
+  offset: 0, 0
+  index: -1
