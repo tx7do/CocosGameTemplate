@@ -36,6 +36,7 @@ Cocos Dashboard → 打开本项目 → 打开 `splash` 场景 → Preview：
 | 对象池 / 补间 | `object_pool.ts` / `tween.ts` |
 | 大厅（代码搭建：游戏列表 / 音乐音效开关 / 版本号） | `assets/home/` |
 | 平台层（微信 / 抖音 + 事件上报骨架） | `resources/libs/platform/integration.ts` |
+| 热更链路（版本清单 / 重试 / 离线兜底，见 docs/HOTUPDATE.md） | `libs/utils/hot_update_manager.ts` + `tools/gen_bundle_manifest.js` |
 | 用户数据（storage 封装：金币 / 游戏进度） | `resources/common/scripts/configs/user_data.ts` |
 | 系统设置（音乐 / 音效） | `configs/system_configs.ts` |
 | 全屏适配 / 虚拟列表 / Tab 组 | `full_screen_adapter.ts` / `virtual_grid_list/` / `tab_button_group/` |
@@ -89,7 +90,7 @@ assets/
 
 | 阶段 | 内容 |
 |------|------|
-| P1 热更链路 | bundle 远程化 + 版本清单 + 失败重试 + 离线兜底（同一套链路覆盖小游戏与原生 APP） |
+| ~~P1 热更链路~~ ✅ | bundle 远程化 + 版本清单 + 失败重试 + 离线兜底（运行时已落地，见 docs/HOTUPDATE.md；真机验证待做） |
 | P2 存档系统 | 原子写 / 备份恢复 / 版本迁移 / 多槽位 |
 | P3 工程化 | `new_game` 脚手架（纯 Node，复制模板 bundle + 重写 uuid）/ 本地热更服务器 / 环境切换 / 诊断 |
 | P4 体验件 | 多语言 / 事件总线 / 游戏基座（暂停 / 失败 / 结算）/ 设置补全（震动 / 帧率） |
@@ -100,8 +101,8 @@ assets/
 - 全部美术 / 音频 / 字体均为**占位资源**（灰底尺寸图、静音音效、系统字体），替换成你自己的即可
 - 大厅 / 启动页 UI 为代码搭建的最小版，prefab 体系按需自建
 - 游戏内壳层（暂停 / 失败 / 结算弹窗等）未包含，按需自建或等 P4
-- bundle 均为主包内 bundle（未开远程），热更链路是 P1 要补的
-- APP 打包构建模板（Android/iOS 工程与签名配置）未包含，P1 落地时一并补
+- bundle 默认打进主包（`dev` 环境全本地）；远程热更的启用开关与发布步骤见 [docs/HOTUPDATE.md](docs/HOTUPDATE.md)，真机验证待做
+- APP 出包：Android 预置配置可用；iOS 出包必须 macOS + Xcode（签名/证书无法预置），见 [docs/BUILD.md](docs/BUILD.md)
 
 ## 文档
 

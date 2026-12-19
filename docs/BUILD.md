@@ -50,8 +50,20 @@ Creator 支持命令行构建，但要求先在构建面板把任务**保存为�
 
 CI 上做无人值守构建时，先在任一机器保存命名任务，CI 机器用同一份 profiles。
 
+## 远程 bundle（热更）构建开关
+
+默认所有 bundle 打进主包（本地开发零配置）。发布热更版本时：
+
+1. Assets 面板选中 bundle 目录 → 属性检查器 → 勾**「配置为远程包」**
+2. 构建面板「服务器地址」填 CDN 根地址（与 `configs/env_config.ts` 的 `cdn` 保持一致）
+3. 构建完成后运行 `node tools/gen_bundle_manifest.js` 生成版本清单
+4. 整个 `build/<平台>/remote/` 目录上传 CDN
+
+完整链路说明见 [HOTUPDATE.md](HOTUPDATE.md)。
+
 ## 已知边界
 
 - 构建参数 schema 随 Creator 版本变化，本预置基于 **3.8.8** 导出格式；升级 Creator 后如面板读不出预置，按「方式 B」手填一次即可
 - `start-scene` / `main` / `internal` 三个 bundle 为 Creator 内置，勿删
 - 微信「引擎分离 / wasm 子包」与抖音 physX 关闭是为控制包体与兼容性的推荐配置，可按需调整
+- `ios.json` 只含通用参数；BundleID / 签名 / 证书在构建面板与 Xcode 里配（iOS 出包必须 macOS + Xcode）
