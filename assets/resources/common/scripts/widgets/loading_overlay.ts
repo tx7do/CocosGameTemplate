@@ -1,4 +1,4 @@
-import {_decorator, assetManager, director, error, Label, Node, UITransform, view} from "cc";
+import {_decorator, assetManager, Component, director, error, Label, Node, UITransform, view} from "cc";
 
 import {GameSceneManager} from "db://assets/resources/libs/utils/scene_manager";
 
