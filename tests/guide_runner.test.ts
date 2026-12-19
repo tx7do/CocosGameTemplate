@@ -100,14 +100,14 @@ describe('GuideRunner（跨场景过期清理）', () => {
         const canvas = new FakeNode();
         const btn = new FakeNode('btn');
 
-        G.begin(canvas as any, {key: 'gx', steps: [{text: 's1', trigger: {tap: btn}}, {text: 's2'}]});
+        G.begin(canvas as any, {key: 'gx', steps: [{text: 's1', trigger: {tap: btn as any}}, {text: 's2'}]});
 
         // 模拟场景销毁：面板与目标节点全部失效
         (canvas as any).destroy();
         (btn as any).destroy();
 
         // 重进游戏：begin 先 close 上一轮过期清理
-        expect(() => G.begin(canvas as any, {key: 'gx', steps: [{text: 's1', trigger: {tap: btn}}]})).not.toThrow();
+        expect(() => G.begin(canvas as any, {key: 'gx', steps: [{text: 's1', trigger: {tap: btn as any}}]})).not.toThrow();
         expect(() => G.close()).not.toThrow();
     });
 
