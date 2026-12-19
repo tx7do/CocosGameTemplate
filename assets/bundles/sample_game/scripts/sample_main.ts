@@ -26,6 +26,7 @@ export class SampleGameMain extends GameBase {
 
     private _score: number = 0;
     private _flow: LevelFlow = LevelFlow.instance;
+    private _pauseBtn: Node = null;
 
     protected start() {
         this._refresh();
@@ -33,6 +34,19 @@ export class SampleGameMain extends GameBase {
         this.backBtn.on(Node.EventType.TOUCH_END, this._onBack, this);
         this._makePauseButton();
         this._makeLevelLabels();
+        this._beginGuideIfNeeded();
+    }
+
+    /** 新手引导演示：首次进入时三步走（加分 → 说明 → 暂停），完成后不再弹 */
+    private _beginGuideIfNeeded() {
+        if (GuideRunner.instance.done('sample_guide')) {
+            return;
+        }
+        GuideRunner.instance.begin(this.node, {key: 'sample_guide', steps: [
+            {text: localization.t('guide.s1'), trigger: {tap: this.addBtn}},
+            {text: localization.t('guide.s2')},
+            {text: localization.t('guide.s3'), trigger: {tap: this._pauseBtn}},
+        ]});
     }
 
     /** 关卡显示 + 选关入口（演示 LevelFlow / LevelSelectPanel） */
@@ -89,6 +103,7 @@ export class SampleGameMain extends GameBase {
             GameAudioManager.instance.playAudio(AudioName.UiClick);
             this.pause();
         }, this);
+        this._pauseBtn = node;
     }
 
     protected onDestroy() {

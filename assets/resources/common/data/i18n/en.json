@@ -26,5 +26,8 @@
   "level.select": "Levels",
   "level.locked": "🔒",
   "game.share": "Share",
-  "share.title": "Come play this game!"
+  "share.title": "Come play this game!",
+  "guide.s1": "Tap \"+\" to score",
+  "guide.s2": "Scores are saved — check coins in lobby",
+  "guide.s3": "Use Pause to pause or open settings"
 }

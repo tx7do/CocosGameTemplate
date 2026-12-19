@@ -267,4 +267,10 @@ export class WechatApplet implements IAppletPlatform {
             resolve(true); // 小游戏主动分享无可靠结果回调，发起即视为成功
         });
     }
+    /**
+     * 微信开放数据域上下文（好友排行榜等受限数据只能子域访问）。
+     */
+    public getOpenDataContext(): any {
+        return wx.getOpenDataContext();
+    }
 }

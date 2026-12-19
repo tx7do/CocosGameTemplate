@@ -48,6 +48,8 @@ Cocos Dashboard → 打开本项目 → 打开 `splash` 场景 → Preview：
 | 震动封装（受设置开关控制） | `libs/utils/haptics.ts` |
 | 运行时诊断（启动体检项 + 真机面板） | `libs/utils/diagnostics.ts`（run / showPanel） |
 | 环境切换（本机覆盖，重启生效） | `configs/env_config.ts`（getEnv / setRuntimeEnv） |
+| 新手引导（步骤队列：点击/事件触发，完成持久化只弹一次） | `libs/utils/guide_runner.ts`（sample_game 已接入） |
+| 微信开放数据域（好友排行榜，主域封装 + 子域模板） | `libs/utils/open_data_context.ts` + `open-data-context/`（见 docs/OPEN_DATA.md） |
 | 清单签名（HMAC，防 CDN 篡改） | `libs/utils/manifest_sign.ts` + `tools/sign_manifest.js` |
 | bundle 体积报告（微信 4MB 红线，`--strict` 可判失败） | `tools/report_bundle_size.js` |
 | 全屏适配 / 虚拟列表 / Tab 组 | `full_screen_adapter.ts` / `virtual_grid_list/` / `tab_button_group/` |

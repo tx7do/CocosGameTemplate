@@ -26,5 +26,8 @@
   "level.select": "选关",
   "level.locked": "🔒",
   "game.share": "分享",
-  "share.title": "一起来玩这款小游戏吧"
+  "share.title": "一起来玩这款小游戏吧",
+  "guide.s1": "点击「+」按钮得分",
+  "guide.s2": "得分会写进存档，回大厅可见金币",
+  "guide.s3": "点「暂停」可暂停或打开设置"
 }
