@@ -93,3 +93,31 @@ describe('GuideRunner（新手引导）', () => {
 // FakeLabel 结构匹配桩（getComponent(instanceof) 用）
 import {FakeLabel} from './helpers/cc-mock';
 const FakeLabelShim = FakeLabel;
+
+describe('GuideRunner（跨场景过期清理）', () => {
+    it('场景销毁后的过期清理不抛错（曾致 off 已销毁节点崩溃）', async () => {
+        const G = await fresh();
+        const canvas = new FakeNode();
+        const btn = new FakeNode('btn');
+
+        G.begin(canvas as any, {key: 'gx', steps: [{text: 's1', trigger: {tap: btn}}, {text: 's2'}]});
+
+        // 模拟场景销毁：面板与目标节点全部失效
+        (canvas as any).destroy();
+        (btn as any).destroy();
+
+        // 重进游戏：begin 先 close 上一轮过期清理
+        expect(() => G.begin(canvas as any, {key: 'gx', steps: [{text: 's1', trigger: {tap: btn}}]})).not.toThrow();
+        expect(() => G.close()).not.toThrow();
+    });
+
+    it('单条清理抛错不中断其余清理', async () => {
+        const G = await fresh();
+        const canvas = new FakeNode();
+        G.begin(canvas as any, {key: 'gy', steps: [{text: 's1'}]});
+        (G as any)._cleanups.unshift(() => {
+            throw new Error('boom');
+        });
+        expect(() => G.close()).not.toThrow();
+    });
+});

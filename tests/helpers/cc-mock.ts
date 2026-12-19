@@ -79,7 +79,10 @@ export class FakeNode {
         }
     }
 
+    private _destroyed = false;
+
     destroy() {
+        this._destroyed = true;
         if (this.parent) {
             this.parent.children = this.parent.children.filter((c) => c !== this);
             this.parent = null;
@@ -87,7 +90,7 @@ export class FakeNode {
     }
 
     get isValid() {
-        return true;
+        return !this._destroyed;
     }
 }
 

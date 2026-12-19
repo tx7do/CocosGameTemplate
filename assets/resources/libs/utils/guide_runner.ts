@@ -71,10 +71,14 @@ export class GuideRunner extends Singleton<GuideRunner>() {
         this.close();
     }
 
-    /** 关闭面板并解除全部临时监听 */
+    /** 关闭面板并解除全部临时监听（单条清理抛错不中断其余；过期/失效节点自动跳过） */
     public close() {
         for (const fn of this._cleanups) {
-            fn();
+            try {
+                fn();
+            } catch (e) {
+                console.warn('[GuideRunner] 清理动作异常（多为场景已销毁的过期监听）:', e);
+            }
         }
         this._cleanups = [];
         if (this._panel && this._panel.isValid) {
@@ -93,17 +97,34 @@ export class GuideRunner extends Singleton<GuideRunner>() {
         if (step.trigger?.event) {
             const onEvent = () => this.advance();
             eventBus.on(step.trigger.event, onEvent, this);
-            this._cleanups.push(() => eventBus.off(step.trigger.event!, onEvent, this));
+            this._cleanups.push(() => {
+                if (!eventBus) {
+                    return;
+                }
+                eventBus.off(step.trigger!.event!, onEvent, this);
+            });
         } else if (step.trigger?.tap) {
             const node = step.trigger.tap;
             const onTap = () => this.advance();
             node.on(Node.EventType.TOUCH_END, onTap, this);
-            this._cleanups.push(() => node.off(Node.EventType.TOUCH_END, onTap, this));
+            // 场景销毁后节点失效，过期清理必须跳过（否则 off 已销毁节点会炸）
+            this._cleanups.push(() => {
+                if (node == null || !node.isValid) {
+                    return;
+                }
+                node.off(Node.EventType.TOUCH_END, onTap, this);
+            });
         } else {
             // 无触发：点击遮罩任意处推进
             const onTap = () => this.advance();
             this._panel.on(Node.EventType.TOUCH_END, onTap, this);
-            this._cleanups.push(() => this._panel?.off(Node.EventType.TOUCH_END, onTap, this));
+            this._cleanups.push(() => {
+                const p = this._panel;
+                if (p == null || !p.isValid) {
+                    return;
+                }
+                p.off(Node.EventType.TOUCH_END, onTap, this);
+            });
         }
     }
 
