@@ -1,4 +1,4 @@
-import {assetManager, director, game, Label, Node, sys} from "cc";
+import {assetManager, director, game, Label, Node, sys, UITransform, view} from "cc";
 
 import {Singleton} from "db://assets/resources/libs/utils/singleton";
 import {getEnv, getEnvConfig} from "db://assets/resources/common/scripts/configs/env_config";
@@ -81,6 +81,9 @@ export class Diagnostics extends Singleton<Diagnostics>() {
                 return;
             }
             const panel = new Node('diagnostics_panel');
+            const panelUi = panel.addComponent(UITransform);
+            const size = view.getVisibleSize();
+            panelUi.setContentSize(size.width, size.height);
             parent.addChild(panel);
 
             const passed = items.filter((i) => i.ok).length;

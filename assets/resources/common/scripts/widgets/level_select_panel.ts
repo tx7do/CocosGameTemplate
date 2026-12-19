@@ -1,4 +1,4 @@
-import {Color, Label, Node} from 'cc';
+import {Color, Label, Node, UITransform, view} from 'cc';
 
 import {localization} from "db://assets/resources/libs/utils/localization";
 
@@ -16,6 +16,10 @@ export class LevelSelectPanel {
     public static show(parent: Node, opts: {total: number; unlocked: number; gameId?: number; onPick: (index: number) => void}) {
         this.close();
         const panel = new Node('level_select_panel');
+        // 绑定 TOUCH 事件的节点必须有 UITransform（否则指针派发器排序崩溃）
+        const panelUi = panel.addComponent(UITransform);
+        const size = view.getVisibleSize();
+        panelUi.setContentSize(size.width, size.height);
         parent.addChild(panel);
         this._panel = panel;
 
