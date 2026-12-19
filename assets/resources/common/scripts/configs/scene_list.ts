@@ -4,7 +4,6 @@
 export enum SceneName {
     Splash = 'splash',
     Main = 'main',
-    SkinStore = 'skin-store',
 }
 
 /**

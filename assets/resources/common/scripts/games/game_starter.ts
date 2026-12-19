@@ -1,11 +1,9 @@
-import {error, instantiate, Node, Prefab} from "cc";
+import {error, Node} from "cc";
 
 import GameItemManager from "db://assets/resources/common/scripts/configs/game_list";
 
 import {GameSceneManager} from "db://assets/resources/libs/utils/scene_manager";
-import {resLoader} from "db://assets/resources/libs/utils/res/res_loader";
-
-import {Loading} from "db://assets/loading/scripts/loading";
+import {LoadingOverlay} from "db://assets/resources/common/scripts/widgets/loading_overlay";
 
 const GAME_SCENE_NAME: string = 'scenes/game';
 
@@ -33,22 +31,19 @@ export default class GameStarter {
     }
 
     /**
-     * 启动游戏
+     * 启动游戏（带代码搭建的加载覆盖层）
      * @param bundleName 资源包名
-     * @param parent 父窗口
+     * @param parent     覆盖层挂载的父节点（通常是当前场景 Canvas）
      */
     static async startGameWithLoading(bundleName: string = 'resources', parent: Node) {
-        let [prefab, err] = await resLoader.asyncLoad<Prefab>('loading', "prefabs/loading", Prefab);
-        if (err) {
-            error('create loading failed, err:' + err);
-            return null;
+        await GameItemManager.instance.loadGames();
+
+        const gameItem = GameItemManager.instance.getGameBySceneName(bundleName);
+        if (gameItem == null) {
+            error('错误的游戏场景：', bundleName);
+            return;
         }
 
-        const newNode = instantiate(prefab);
-        parent.addChild(newNode)
-
-        const loading = newNode.getComponent(Loading)
-
-        loading.startScene(GAME_SCENE_NAME, bundleName);
+        LoadingOverlay.show(parent, GAME_SCENE_NAME, bundleName);
     }
 }

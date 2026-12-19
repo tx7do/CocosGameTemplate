@@ -1,224 +1,128 @@
-import {_decorator, Component, Label} from 'cc';
+import {_decorator, Color, Component, Label, Node, UITransform} from 'cc';
 
-import {GameSceneManager} from "db://assets/resources/libs/utils/scene_manager";
-import {Modal} from "db://assets/resources/libs/utils/modal";
+import GameStarter from "db://assets/resources/common/scripts/games/game_starter";
+import GameItemManager, {GameItem} from "db://assets/resources/common/scripts/configs/game_list";
 import {GameAudioManager} from "db://assets/resources/libs/utils/audio_manager";
-
+import {GameSceneManager} from "db://assets/resources/libs/utils/scene_manager";
+import {IntegrationPlatform} from "db://assets/resources/libs/platform/integration";
 import SystemSetting from "db://assets/resources/common/scripts/configs/system_configs";
 import {UserDataManager} from "db://assets/resources/common/scripts/configs/user_data";
 import {AudioName} from "db://assets/resources/common/scripts/configs/audio_list";
-import {GameScene, SceneName} from "db://assets/resources/common/scripts/configs/scene_list";
+import {SceneName} from "db://assets/resources/common/scripts/configs/scene_list";
 
-import GameStarter from "db://assets/resources/common/scripts/games/game_starter";
-import {IntegrationPlatform} from "db://assets/resources/libs/platform/integration";
+const {ccclass} = _decorator;
 
-import {GameScoreInfo} from "db://assets/home/scripts/game_score_info";
-import {DebugPanel} from "db://assets/home/scripts/debug_panel";
+const COLOR_TEXT = new Color(235, 235, 235, 255);
+const COLOR_DIM = new Color(160, 160, 160, 255);
+const COLOR_ACCENT = new Color(120, 200, 110, 255);
 
-const {ccclass, property} = _decorator;
-
+/**
+ * 大厅（模板版，UI 全部代码搭建，无 prefab 依赖）：
+ * 标题 + 游戏列表（game_list.json 驱动）+ 音乐/音效开关 + 版本号。
+ * 想换自己的大厅 UI 时，直接改 _buildUI（或换成 prefab 体系）。
+ */
 @ccclass('main')
 export class MainScene extends Component {
-    @property(GameScoreInfo)
-    labelMyScore: GameScoreInfo = null;
-
-    @property(Label)
-    labelVersion: Label = null;
-
-    @property(DebugPanel)
-    debugPanel: DebugPanel = null;
-
-    private _dailyAttendance: Modal = new Modal();
-    private _gameSetting: Modal = new Modal();
-    private _gameList: Modal = new Modal();
-    private _rankingList: Modal = new Modal();
-    private _favorite: Modal = new Modal();
-    private _goStage: Modal = new Modal();
+    private _musicLabel: Label = null;
+    private _effectLabel: Label = null;
 
     async start() {
-        GameSceneManager.instance.init('main');
-
-        this.registerEvent();
+        GameSceneManager.instance.init(SceneName.Main);
 
         // 加载数据
         SystemSetting.instance.loadConfig();
         UserDataManager.instance.loadUserData();
 
-        // 播放BGM
-        await this.playMusic();
+        // 大厅 BGM
+        await GameAudioManager.instance.playMusic(AudioName.MainBGM);
 
-        // 舞台（原版：紫舞台+猪头居中偏上 y=126）
-        await this.showGoStage();
+        // 搭建 UI
+        this._buildUI();
+    }
 
-        // 是否打开游戏列表
-        if (GameSceneManager.instance.getSceneData !== undefined && GameSceneManager.instance.getSceneData!.needShowGameList!) {
-            await this.showGameList();
+    // ---------- UI 搭建 ----------
+
+    private _buildUI() {
+        this._makeLabel('游戏大厅', 56, COLOR_TEXT, 480);
+
+        this._musicLabel = this._makeLabel(this._musicText(), 30, COLOR_DIM, -260);
+        this._bindClick(this._musicLabel.node, this._toggleMusic);
+        this._effectLabel = this._makeLabel(this._effectText(), 30, COLOR_DIM, -330);
+        this._bindClick(this._effectLabel.node, this._toggleEffect);
+
+        this._makeLabel(IntegrationPlatform.instance.getVersion(), 22, COLOR_DIM, -620);
+
+        this._buildGameList();
+    }
+
+    private async _buildGameList() {
+        await GameItemManager.instance.loadGames();
+
+        let y = 140;
+        for (const game of GameItemManager.instance.getGames) {
+            const label = this._makeLabel(`▶ ${game.name}`, 44, COLOR_ACCENT, y);
+            this._bindClick(label.node, () => this._enterGame(game));
+            y -= 110;
         }
-
-        // 更新积分数据
-        this.labelMyScore.updateMyScore();
-        // 更新版本号
-        this.labelVersion.string = IntegrationPlatform.instance.getVersion();
-
-        // 调试面板（主界面保持隐藏，需要调试时手动开启）
-        this.debugPanel.node.active = false;
-
-        // 是否今日首次登陆
-        const isTodayFirstLogin = UserDataManager.instance.isTodayFirstLogin;
-        // console.log('是否今日首次登陆', isTodayFirstLogin, UserDataManager.instance.attendanceCount);
-        UserDataManager.instance.refreshLastLoginTime();
-        if (isTodayFirstLogin) {
-            // 更新游戏计数
-            UserDataManager.instance.updatePlayInfo();
-
-            // 打开签到界面
-            if (UserDataManager.instance.attendanceCount > 0) {
-                await this.showDailyAttendance();
-            }
-        }
     }
 
-    protected onDestroy() {
-        // console.log('Home.onDestroy')
-        GameAudioManager.instance.stop();
+    // ---------- 交互 ----------
+
+    private async _enterGame(game: GameItem) {
+        await GameAudioManager.instance.playAudio(AudioName.UiClick);
+        await GameStarter.startGameWithLoading(game.scene, this.node);
     }
 
-    // 注册游戏事件
-    private registerEvent() {
-        this.node.on('game-setting-changed', async function (enableMusic: boolean, _: boolean) {
-            if (enableMusic) {
-                await this.playMusic()
-            } else {
-                GameAudioManager.instance.stop();
-            }
-        }.bind(this), this)
+    private _toggleMusic = async () => {
+        await GameAudioManager.instance.playAudio(AudioName.UiClick);
+        SystemSetting.instance.enableMusic(!SystemSetting.instance.options.enableMusic);
+        this._musicLabel.string = this._musicText();
+    };
 
-        this.node.on('hide-daily-attendance', function () {
-            this._dailyAttendance.hide();
-        }.bind(this), this)
+    private _toggleEffect = async () => {
+        await GameAudioManager.instance.playAudio(AudioName.UiClick);
+        SystemSetting.instance.enableEffect(!SystemSetting.instance.options.enableEffect);
+        this._effectLabel.string = this._effectText();
+    };
 
-        this.node.on('hide-game-list', function () {
-            this._gameList.hide();
-        }.bind(this), this)
-
-        this.node.on('hide-ranking-list', function () {
-            this._rankingList.hide();
-        }.bind(this), this)
+    private _musicText(): string {
+        return `音乐：${SystemSetting.instance.options.enableMusic ? '开' : '关'}`;
     }
+
+    private _effectText(): string {
+        return `音效：${SystemSetting.instance.options.enableEffect ? '开' : '关'}`;
+    }
+
+    // ---------- 代码搭 UI 的小工具 ----------
 
     /**
-     * 播放背景音乐
+     * 生成一个文本节点
+     * @param text     文案
+     * @param fontSize 字号
+     * @param color    颜色
+     * @param y        纵向位置（相对本节点中心）
+     * @returns Label，调用方自行 _bindClick 挂交互
      */
-    async playMusic() {
-        await GameAudioManager.instance.playMusic(AudioName.HomeBGM);
+    private _makeLabel(text: string, fontSize: number, color: Color, y: number): Label {
+        const node = new Node('label');
+        const ui = node.addComponent(UITransform);
+        ui.setContentSize(500, Math.round(fontSize * 2));
+
+        const label = node.addComponent(Label);
+        label.string = text;
+        label.fontSize = fontSize;
+        label.lineHeight = Math.round(fontSize * 1.3);
+        label.color = color;
+        label.horizontalAlign = Label.HorizontalAlign.CENTER;
+        label.verticalAlign = Label.VerticalAlign.CENTER;
+
+        node.setPosition(0, y, 0);
+        this.node.addChild(node);
+
+        return label;
     }
 
-    // 显示系统设置
-    async showGameSetting() {
-        await this._gameSetting.show(this.node, "prefabs/setting", 'home');
-    }
-
-    // 显示舞台（紫舞台+猪头+光效）
-    async showGoStage() {
-        const ok = await this._goStage.show(this.node, "common/prefabs/games/go_stage", 'resources', false);
-        if (ok && this._goStage.node) {
-            this._goStage.node.setPosition(0, 126);
-        }
-    }
-
-    // 显示签到窗口
-    async showDailyAttendance() {
-        await this._dailyAttendance.show(this.node, "prefabs/daily_attendance/daily_attendance", 'home', true, function () {
-            // console.log('showDailyAttendance.onDestroy')
-            this.labelMyScore.updateMyScore();
-        }.bind(this))
-    }
-
-    // 显示窗口
-    async showGameList() {
-        await this._gameList.show(this.node, "prefabs/game_list/game_list_modal", 'home');
-    }
-
-    // 显示窗口
-    async showRankingList() {
-        await this._rankingList.show(this.node, "prefabs/ranking_list/ranking_modal", 'home', false);
-    }
-
-    // 显示添加桌面
-    async showFavorite() {
-        await this._favorite.show(this.node, "prefabs/favorite", 'home');
-    }
-
-    private async startGame() {
-        await GameStarter.startGameWithLoading(GameScene.SampleGame, this.node);
-    }
-
-    // 点击按钮 - 开始游戏
-    async handleStartGame() {
-        await GameAudioManager.instance.playAudio(AudioName.UiClick);
-        await this.startGame();
-    }
-
-    // 点击按钮 - 系统设置
-    async handleGameSetting() {
-        await GameAudioManager.instance.playAudio(AudioName.UiClick);
-        await this.showGameSetting();
-    }
-
-    // 点击按钮 - 地理位置
-    async handleLocation() {
-        await GameAudioManager.instance.playAudio(AudioName.UiClick);
-    }
-
-    // 点击按钮 - 皮肤商店
-    async handleEnterSkinStore() {
-        await GameAudioManager.instance.playAudio(AudioName.UiClick);
-        GameSceneManager.instance.startScene(SceneName.SkinStore, 'home');
-    }
-
-    // 点击按钮 - 签到
-    async handleQianDao() {
-        await GameAudioManager.instance.playAudio(AudioName.UiClick);
-        await this.showDailyAttendance();
-    }
-
-    // 点击按钮 - 排行榜
-    async handlePaiHangBang() {
-        await GameAudioManager.instance.playAudio(AudioName.UiClick);
-        await this.showRankingList()
-    }
-
-    // 点击按钮 - 更多玩法
-    async handleMoreGame() {
-        await GameAudioManager.instance.playAudio(AudioName.UiClick);
-        await this.showGameList()
-    }
-
-    // 点击按钮 - 分享好友
-    async handleShare() {
-        await GameAudioManager.instance.playAudio(AudioName.UiClick);
-    }
-
-    // 点击按钮 - 添加桌面
-    async handleFavorite() {
-        await GameAudioManager.instance.playAudio(AudioName.UiClick);
-        await this.showFavorite()
-    }
-
-    // 点击按钮 - 启动示例游戏（保留原方法名，场景事件按名绑定）
-    async handleQingKongFeiJiChang() {
-        await GameAudioManager.instance.playAudio(AudioName.UiClick);
-        await GameStarter.startGameWithLoading(GameScene.SampleGame, this.node);
-    }
-
-    // 点击按钮 - 玩个锤子
-    async handleWanGeChuizi() {
-        await GameAudioManager.instance.playAudio(AudioName.UiClick);
-    }
-
-    // 点击按钮 - 启动示例游戏（保留原方法名，场景事件按名绑定）
-    async handleHuaDongXiaoChu() {
-        await GameAudioManager.instance.playAudio(AudioName.UiClick);
-        await GameStarter.startGameWithLoading(GameScene.SampleGame, this.node);
+    private _bindClick(node: Node, handler: () => void) {
+        node.on(Node.EventType.TOUCH_END, handler, this);
     }
 }

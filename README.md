@@ -5,9 +5,7 @@
 拿到手就是一个能进大厅、能进游戏、能玩的完整项目；`assets/bundles/<gameId>/` 里全是你的游戏代码，
 每个游戏一个 bundle，天然支持按需加载与远程热更（小游戏平台主包限制下，bundle 拆分是必选项）。
 
-> 容器模型与 [UnityHybridClrTemplate](https://github.com/tx7do/UnityHybridClrTemplate) 同源：
 > 同一套代码既支持「单游戏」也支持「多游戏矩阵」，靠 `game_list.json` 的条目数切换，代码零改动。
-> 骨架来自真实上线产品 mlgm_game（喵了个咪）的容器实践，是被 21 个小游戏验证过的结构。
 
 ## 构建目标
 
@@ -21,24 +19,24 @@ remote bundle 热更方案天然同时覆盖小游戏与原生 APP（见路线�
 npm install            # 安装依赖；postinstall 自动从组件库同步 UI 组件（需本机有 git）
 ```
 
-Cocos Dashboard → 打开本项目 → Preview：
-加载页 → 大厅 → 点「开始」进示例游戏 `sample_game`。
+Cocos Dashboard → 打开本项目 → 打开 `splash` 场景 → Preview：
+启动页 → 大厅 → 点游戏名进示例游戏 `sample_game`。
 
 ## 框架给了什么
 
 | 能力 | 位置 |
 |------|------|
 | 游戏矩阵清单（等价 games.json） | `resources/common/data/game_list.json` + `configs/game_list.ts` |
-| 小游戏启动器（loading → bundle → `scenes/game`） | `resources/common/scripts/games/game_starter.ts` |
+| 小游戏启动器（含代码搭建的加载覆盖层） | `resources/common/scripts/games/game_starter.ts` |
+| 启动页（SDK 初始化 → 预加载大厅，代码搭建） | `resources/splash/` |
 | 场景管理（栈式、带参跳转、返回） | `resources/libs/utils/scene_manager.ts` |
 | 资源加载 | `resources/libs/utils/res/res_loader.ts` |
-| 音频管理 | `resources/libs/utils/audio_manager.ts` |
+| 音频管理（BGM / 音效 / 开关持久化） | `resources/libs/utils/audio_manager.ts` |
 | 弹窗 | `resources/libs/utils/modal.ts` |
-| 对象池 / 补间 / 金币动效 | `object_pool.ts` / `tween.ts` / `coin_flyer.ts` |
-| 大厅（游戏列表 / 设置 / 调试面板） | `assets/home/` |
-| 加载页（LOGO + 进度） | `assets/loading/` |
-| 平台层（微信 / 抖音 + 事件上报） | `resources/libs/platform/integration.ts` |
-| 用户数据（storage 封装：积分 / 签到 / 皮肤 / 收藏） | `resources/common/scripts/configs/user_data.ts` |
+| 对象池 / 补间 | `object_pool.ts` / `tween.ts` |
+| 大厅（代码搭建：游戏列表 / 音乐音效开关 / 版本号） | `assets/home/` |
+| 平台层（微信 / 抖音 + 事件上报骨架） | `resources/libs/platform/integration.ts` |
+| 用户数据（storage 封装：金币 / 游戏进度） | `resources/common/scripts/configs/user_data.ts` |
 | 系统设置（音乐 / 音效） | `configs/system_configs.ts` |
 | 全屏适配 / 虚拟列表 / Tab 组 | `full_screen_adapter.ts` / `virtual_grid_list/` / `tab_button_group/` |
 | 最小可玩示例（可删可改） | `assets/bundles/sample_game/`（文字按钮加分 + 返回大厅，零图片依赖） |
@@ -59,7 +57,7 @@ Cocos Dashboard → 打开本项目 → Preview：
 
 - meta/uuid 来自组件库仓库，跨机器稳定，场景引用不会错乱
 - 更新组件库版本：改 `libs.config.json` 的 `commit` 字段，再跑 `npm install`
-- 模板自带的 `virtual_grid_list` / `tab_button_group` 与库中同名（历史拷贝，uuid 已被场景引用），不参与同步；库的 `countdown` / `loading` 与模板自带流程重叠，也未纳入
+- 模板自带的 `virtual_grid_list` / `tab_button_group` 为定制版，不参与同步；库的 `countdown` / `loading` 与模板自带流程重叠，也未纳入
 
 ## 多游戏矩阵
 
@@ -72,7 +70,7 @@ Cocos Dashboard → 打开本项目 → Preview：
 
 - 每个游戏 bundle 的入口场景固定 `scenes/game`（`GameStarter` 加载的就是它）
 - 游戏 id = bundle 目录名 = 清单条目的 `scene` 字段
-- 删除示例游戏 `sample_game` 时，同步清理：`game_list.json` 条目、`configs/scene_list.ts` 的 `GameScene` 枚举、`home/main.ts` 与 `debug_panel.ts` 里的启动按钮
+- 删除示例游戏 `sample_game` 时，同步清理：`game_list.json` 条目、`configs/scene_list.ts` 的 `GameScene` 枚举、`home/main.ts` 的游戏列表按钮
 
 ## 目录约定
 
@@ -80,27 +78,28 @@ Cocos Dashboard → 打开本项目 → Preview：
 assets/
 ├── bundles/                 ← 游戏矩阵（每个游戏一个 bundle）
 │   └── sample_game/         ← 示例游戏（可删可改）
-├── home/                    ← 大厅（入口 main、游戏列表、设置、调试面板）
-├── loading/                 ← 加载页（LOGO 为占位图，换你的）
+├── home/                    ← 大厅（入口 main，UI 代码搭建）
 └── resources/
-    ├── common/              ← 配置 / 数据 / 弹窗 / 挂件（游戏清单在这里）
-    └── libs/                ← 通用库（场景 / 资源 / 音频 / 平台 / 对象池…）
+    ├── common/              ← 配置 / 数据（游戏清单、音频在这里）
+    ├── libs/                ← 通用库（场景 / 资源 / 音频 / 平台 / 对象池…）
+    └── splash/              ← 启动页（SDK 初始化 → 大厅）
 ```
 
-## 路线图（对齐 UnityHybridClrTemplate）
+## 路线图
 
 | 阶段 | 内容 |
 |------|------|
 | P1 热更链路 | bundle 远程化 + 版本清单 + 失败重试 + 离线兜底（同一套链路覆盖小游戏与原生 APP） |
-| P2 存档系统 | 原子写 / 备份恢复 / 版本迁移 / 多槽位（对齐 Unity 版 SaveSystem） |
+| P2 存档系统 | 原子写 / 备份恢复 / 版本迁移 / 多槽位 |
 | P3 工程化 | `new_game` 脚手架（纯 Node，复制模板 bundle + 重写 uuid）/ 本地热更服务器 / 环境切换 / 诊断 |
-| P4 体验件 | 多语言 / 事件总线 / 暂停 / 返回键统一处理 / 设置补全（震动 / 帧率） |
+| P4 体验件 | 多语言 / 事件总线 / 游戏基座（暂停 / 失败 / 结算）/ 设置补全（震动 / 帧率） |
 | P5 安全（可选） | 清单签名——小游戏平台优先级低 |
 
 ## 已知边界（当前版本）
 
-- 全部美术 / 音频 / 字体已**占位化**（灰底尺寸图、静音音效、系统字体）——不含任何私有产品资产，替换成你自己的资源即可
-- 大厅带业务示例模块（签到 / 皮肤商店 / 排行榜 / 收藏），作为 UI 范例保留（美术已是占位图），不需要可删
+- 全部美术 / 音频 / 字体均为**占位资源**（灰底尺寸图、静音音效、系统字体），替换成你自己的即可
+- 大厅 / 启动页 UI 为代码搭建的最小版，prefab 体系按需自建
+- 游戏内壳层（暂停 / 失败 / 结算弹窗等）未包含，按需自建或等 P4
 - bundle 均为主包内 bundle（未开远程），热更链路是 P1 要补的
 - APP 打包构建模板（Android/iOS 工程与签名配置）未包含，P1 落地时一并补
 

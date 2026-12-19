@@ -1,9 +1,0 @@
-[
-  {"day": 1, "type": "score", "reward": 50},
-  {"day": 2, "type": "score", "reward": 50},
-  {"day": 3, "type": "score", "reward": 100},
-  {"day": 4, "type": "score", "reward": 100},
-  {"day": 5, "type": "score", "reward": 150},
-  {"day": 6, "type": "score", "reward": 150},
-  {"day": 7, "type": "score", "reward": 200}
-]
