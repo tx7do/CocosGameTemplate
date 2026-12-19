@@ -151,6 +151,7 @@ export function ccStub(storage = makeStorage()) {
             Platform: {WECHAT_GAME: 'wechat-game', BYTEDANCE_MINI_GAME: 'bytedance-mini-game'},
         },
         game: {frameRate: 60},
+        view: {getVisibleSize: () => ({width: 750, height: 1334})},
         director: {
             getScene: () => null,
             getScheduler: () => ({pauseTarget: vi.fn(), resumeTarget: vi.fn()}),
