@@ -79,10 +79,12 @@ function reportPlatform(platformDir) {
     console.log(`总计: ${fmt(total.size)}`);
 
     fs.writeFileSync(path.join(platformDir, 'size-report.json'), JSON.stringify(report, null, 2));
+    return report;
 }
 
 function main() {
-    const arg = process.argv[2];
+    const strict = process.argv.includes('--strict');
+    const arg = process.argv.slice(2).filter((a) => a !== '--strict')[0];
     const buildDir = path.resolve(ROOT, arg || 'build');
     if (!fs.existsSync(buildDir)) {
         console.error('[size] 构建目录不存在：' + buildDir);
@@ -93,8 +95,11 @@ function main() {
         ? [buildDir]
         : fs.readdirSync(buildDir).map((n) => path.join(buildDir, n)).filter((p) => fs.statSync(p).isDirectory());
 
-    for (const t of targets) {
-        reportPlatform(t);
+    const reports = targets.map((t) => reportPlatform(t));
+
+    if (strict && reports.some((r) => r.mainPackage && r.mainPackage.overLimit)) {
+        console.error('[size] --strict：微信主包超 4MB 红线，判定失败');
+        process.exit(1);
     }
 }
 

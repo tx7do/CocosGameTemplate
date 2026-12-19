@@ -42,12 +42,14 @@ Cocos Dashboard → 打开本项目 → 打开 `splash` 场景 → Preview：
 | 系统设置（音乐 / 音效 / 震动 / 帧率，老档字段合并） | `configs/system_configs.ts` |
 | 事件总线（跨模块解耦） | `libs/utils/event_bus.ts` |
 | 多语言（zh/en 语言表 + 占位符 + 持久切换） | `libs/utils/localization.ts` + `common/data/i18n/` |
-| 游戏基座（调度器级暂停 / 结算面板 / 返回大厅） | `common/scripts/games/game_base.ts`（sample_game 已接入） |
+| 游戏基座（调度器级暂停 / 结算面板 / 分享 / 返回大厅） | `common/scripts/games/game_base.ts`（sample_game 已接入） |
+| 关卡流程（进度解锁持久化 / 跳关 / 选关面板） | `libs/utils/level_flow.ts` + `widgets/level_select_panel.ts`（sample_game 已接入） |
+| 分享封装（微信/抖音统一，拉新 query） | `libs/platform`（`share(opts)` 路由） |
 | 震动封装（受设置开关控制） | `libs/utils/haptics.ts` |
-| 运行时诊断（体检项 + 真机面板） | `libs/utils/diagnostics.ts`（run / showPanel） |
+| 运行时诊断（启动体检项 + 真机面板） | `libs/utils/diagnostics.ts`（run / showPanel） |
 | 环境切换（本机覆盖，重启生效） | `configs/env_config.ts`（getEnv / setRuntimeEnv） |
 | 清单签名（HMAC，防 CDN 篡改） | `libs/utils/manifest_sign.ts` + `tools/sign_manifest.js` |
-| bundle 体积报告（微信 4MB 红线告警） | `tools/report_bundle_size.js` |
+| bundle 体积报告（微信 4MB 红线，`--strict` 可判失败） | `tools/report_bundle_size.js` |
 | 全屏适配 / 虚拟列表 / Tab 组 | `full_screen_adapter.ts` / `virtual_grid_list/` / `tab_button_group/` |
 | 最小可玩示例（可删可改） | `assets/bundles/sample_game/`（文字按钮加分 + 返回大厅，零图片依赖） |
 

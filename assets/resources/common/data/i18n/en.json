@@ -21,5 +21,10 @@
   "game.back": "Lobby",
   "game.restart": "Restart",
   "game.win": "You Win",
-  "game.lose": "You Lose"
+  "game.lose": "You Lose",
+  "sample.level": "Level {n}",
+  "level.select": "Levels",
+  "level.locked": "🔒",
+  "game.share": "Share",
+  "share.title": "Come play this game!"
 }

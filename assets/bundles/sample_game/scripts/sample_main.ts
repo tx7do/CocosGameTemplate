@@ -25,12 +25,56 @@ export class SampleGameMain extends GameBase {
     backBtn: Node = null;
 
     private _score: number = 0;
+    private _flow: LevelFlow = LevelFlow.instance;
 
     protected start() {
         this._refresh();
         this.addBtn.on(Node.EventType.TOUCH_END, this._onAdd, this);
         this.backBtn.on(Node.EventType.TOUCH_END, this._onBack, this);
         this._makePauseButton();
+        this._makeLevelLabels();
+    }
+
+    /** 关卡显示 + 选关入口（演示 LevelFlow / LevelSelectPanel） */
+    private _makeLevelLabels() {
+        const levelLabel = new Node('level_label');
+        const levelComp = levelLabel.addComponent(Label);
+        levelComp.string = this._levelText();
+        levelComp.fontSize = 28;
+        levelComp.lineHeight = 34;
+        levelLabel.setPosition(-240, 480, 0);
+        this.node.addChild(levelLabel);
+        this._levelLabel = levelComp;
+
+        const selectBtn = new Node('select_btn');
+        const selectLabel = selectBtn.addComponent(Label);
+        selectLabel.string = localization.t('level.select');
+        selectLabel.fontSize = 28;
+        selectLabel.lineHeight = 34;
+        selectBtn.setPosition(-240, 430, 0);
+        this.node.addChild(selectBtn);
+        selectBtn.on(Node.EventType.TOUCH_END, () => {
+            LevelSelectPanel.show(this.node, {
+                total: this._flow.total,
+                unlocked: this._flow.unlocked(),
+                onPick: (index: number) => {
+                    this._flow.goto(index);
+                    this._score = 0;
+                    this._refresh();
+                    this._updateLevel();
+                },
+            });
+        }, this);
+    }
+
+    private _levelText(): string {
+        return localization.t('sample.level', {n: this._flow.current + 1});
+    }
+
+    private _updateLevel() {
+        if (this._levelLabel && this._levelLabel.node && this._levelLabel.node.isValid) {
+            this._levelLabel.string = this._levelText();
+        }
     }
 
     private _makePauseButton() {
@@ -56,6 +100,21 @@ export class SampleGameMain extends GameBase {
         await GameAudioManager.instance.playAudio(AudioName.UiClick);
         this._score++;
         UserDataManager.instance.increaseGold = 1; // 写进用户存档
+
+        // 关卡目标演示：达到目标分 = 通关 → 解锁下一关
+        const target = (this._flow.current + 1) * 10;
+        if (this._score >= target) {
+            this._flow.complete();
+            this.showResult(true, {
+                onRestart: () => {
+                    this._flow.next();
+                    this._score = 0;
+                    this._refresh();
+                    this._updateLevel();
+                },
+            });
+            return;
+        }
         this._refresh();
     }
 
@@ -67,4 +126,6 @@ export class SampleGameMain extends GameBase {
     private _refresh() {
         this.scoreLabel.string = localization.t('sample.score', {n: this._score});
     }
+
+    private _levelLabel: Label = null;
 }

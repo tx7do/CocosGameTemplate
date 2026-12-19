@@ -76,4 +76,15 @@ export interface IAppletPlatform {
      * 抖音支持拦截；微信小游戏无拦截 API（默认退出，空实现）；其它平台空实现。
      */
     onBackPress(cb: ((...args: any[]) => void) | null): void;
+
+    /**
+     * 主动分享（拉新/炫耀）。小游戏平台分享结果不可知，成功发起即 resolve(true)。
+     */
+    share(opts: IShareOptions): Promise<boolean>;
+}
+
+export interface IShareOptions {
+    title: string;
+    imageUrl?: string;
+    query?: string;
 }

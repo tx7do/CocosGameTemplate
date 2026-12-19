@@ -1,7 +1,7 @@
 import {error} from "cc";
 
 import {EventType, IReportEvent} from "db://assets/resources/libs/platform/report_event";
-import {IAppletPlatform} from "db://assets/resources/libs/platform/interface";
+import {IAppletPlatform, IShareOptions} from "db://assets/resources/libs/platform/interface";
 import {getApplicationVersion} from "db://assets/resources/common/scripts/configs/version";
 
 /**
@@ -255,5 +255,16 @@ export class WechatApplet implements IAppletPlatform {
      */
     public onBackPress(cb: ((...args: any[]) => void) | null): void {
         // 微信不支持拦截 Android 物理返回键
+    }
+
+    public share(opts: IShareOptions): Promise<boolean> {
+        return new Promise((resolve) => {
+            if (!wx.shareAppMessage) {
+                resolve(false);
+                return;
+            }
+            wx.shareAppMessage({title: opts.title, imageUrl: opts.imageUrl, query: opts.query});
+            resolve(true); // 小游戏主动分享无可靠结果回调，发起即视为成功
+        });
     }
 }

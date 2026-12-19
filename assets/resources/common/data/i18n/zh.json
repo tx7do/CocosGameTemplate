@@ -21,5 +21,10 @@
   "game.back": "返回大厅",
   "game.restart": "再来一局",
   "game.win": "胜利",
-  "game.lose": "失败"
+  "game.lose": "失败",
+  "sample.level": "关卡 {n}",
+  "level.select": "选关",
+  "level.locked": "🔒",
+  "game.share": "分享",
+  "share.title": "一起来玩这款小游戏吧"
 }

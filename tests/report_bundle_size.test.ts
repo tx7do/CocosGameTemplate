@@ -34,6 +34,22 @@ describe('report_bundle_size（体积报告）', () => {
         expect(report.mainPackage.overLimit).toBeUndefined();
     });
 
+    it('--strict：微信主包超 4MB 时退出码 1', () => {
+        const dir = path.join(fixture, 'build', 'wechatgame');
+        fs.writeFileSync(path.join(dir, 'big.js'), 'x'.repeat(4 * 1024 * 1024 + 1));
+
+        let failed = false;
+        try {
+            execFileSync('node', [TOOL, '--strict', dir], {cwd: ROOT, stdio: 'pipe'});
+        } catch {
+            failed = true;
+        }
+        expect(failed).toBe(true);
+
+        // 非 strict 模式仍成功
+        execFileSync('node', [TOOL, dir], {cwd: ROOT, stdio: 'pipe'});
+    });
+
     it('微信主包超 4MB 时报告 overLimit', () => {
         const dir = path.join(fixture, 'build', 'wechatgame');
         fs.writeFileSync(path.join(dir, 'big.js'), 'x'.repeat(4 * 1024 * 1024 + 1));

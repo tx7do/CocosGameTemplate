@@ -1,4 +1,4 @@
-import {IAppletPlatform} from "db://assets/resources/libs/platform/interface";
+import {IAppletPlatform, IShareOptions} from "db://assets/resources/libs/platform/interface";
 import {EventType, IReportEvent} from "db://assets/resources/libs/platform/report_event";
 import {getApplicationVersion} from "db://assets/resources/common/scripts/configs/version";
 
@@ -207,6 +207,17 @@ export class DouYinApplet implements IAppletPlatform {
         ttAny.onBackPress?.((res: any) => {
             cb(res);
             return true;
+        });
+    }
+
+    public share(opts: IShareOptions): Promise<boolean> {
+        return new Promise((resolve) => {
+            if (!tt.shareAppMessage) {
+                resolve(false);
+                return;
+            }
+            tt.shareAppMessage({title: opts.title, imageUrl: opts.imageUrl, query: opts.query});
+            resolve(true);
         });
     }
 }

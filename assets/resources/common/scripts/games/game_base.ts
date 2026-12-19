@@ -74,6 +74,7 @@ export class GameBase extends Component {
         this._showOverlay(t('game.paused'), [
             [t('game.resume'), () => this.resume()],
             [t('settings.title'), () => SettingsPanel.show(this.node)],
+            [t('game.share'), () => IntegrationPlatform.instance.share({title: localization.t('share.title')})],
             [t('game.back'), () => this.backToLobby()],
         ]);
     }

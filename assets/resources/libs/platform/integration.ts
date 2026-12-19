@@ -3,7 +3,7 @@ import {sys} from "cc";
 import GameUtils from "db://assets/resources/libs/utils/utils";
 import {getApplicationVersion} from "db://assets/resources/common/scripts/configs/version";
 
-import {IAppletPlatform} from "./interface";
+import {IAppletPlatform, IShareOptions} from "./interface";
 import {EventType, IReportEvent} from "./report_event";
 
 import {WechatApplet} from "./wechat";
@@ -221,5 +221,17 @@ export class IntegrationPlatform implements IAppletPlatform {
         } else {
             return;
         }
+    }
+
+    /**
+     * 主动分享（小游戏平台发起即成功；其余环境不可分享返回 false）
+     */
+    public share(opts: IShareOptions): Promise<boolean> {
+        if (GameUtils.isWxGame()) {
+            return WechatApplet.instance.share(opts);
+        } else if (GameUtils.isDyGame()) {
+            return DouYinApplet.instance.share(opts);
+        }
+        return Promise.resolve(false);
     }
 }

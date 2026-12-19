@@ -18,6 +18,7 @@
     "new:game": "node tools/new_game.js",
     "serve": "node tools/serve_hotupdate.js",
     "deploy": "node tools/deploy.js",
-    "size": "node tools/report_bundle_size.js"
+    "size": "node tools/report_bundle_size.js",
+    "size:strict": "node tools/report_bundle_size.js --strict"
   }
 }
