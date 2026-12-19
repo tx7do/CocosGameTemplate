@@ -69,11 +69,48 @@ export class GameAudioManager extends Singleton<GameAudioManager>() {
         SystemSetting.instance.enableEffect(enable);
     }
 
-    async playMusic(sound: AudioRes, volume: number = 1) {
+    async playMusic(sound: AudioRes, volume: number = 1, fadeIn = true) {
         this.stop();
         if (SystemSetting.instance.options.enableMusic) {
-            await this.play(sound, {volume: volume});
+            await this.play(sound, {volume: fadeIn ? 0 : volume});
+            if (fadeIn) {
+                this._fadeVolume(volume, 1200);
+            }
         }
+    }
+
+    /** 关闭 BGM：默认淡出 0.8s 后停止（设置开关/切场景时用） */
+    stopMusic(fadeOut = true) {
+        if (!fadeOut) {
+            this.stop();
+            return;
+        }
+        this._fadeVolume(0, 800, () => this.stop());
+    }
+
+    private _fadeTimer: any = -1;
+
+    private _fadeVolume(target: number, duration: number, onDone?: () => void) {
+        if (this._fadeTimer !== -1) {
+            clearInterval(this._fadeTimer);
+            this._fadeTimer = -1;
+        }
+        const start = this._audioSource.volume;
+        if (duration <= 0) {
+            this._audioSource.volume = target;
+            onDone?.();
+            return;
+        }
+        const t0 = Date.now();
+        this._fadeTimer = setInterval(() => {
+            const k = Math.min(1, (Date.now() - t0) / duration);
+            this._audioSource.volume = start + (target - start) * k;
+            if (k >= 1) {
+                clearInterval(this._fadeTimer);
+                this._fadeTimer = -1;
+                onDone?.();
+            }
+        }, 80);
     }
 
     async playAudio(sound: AudioRes, volume: number = 1, bundleName: string = 'resources') {

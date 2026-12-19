@@ -28,3 +28,6 @@ node_modules/
 #//////////////////////////
 third_party/
 assets/resources/libs/components/
+
+# deploy 真实配置（含服务器信息，不入库）
+deploy.config.json

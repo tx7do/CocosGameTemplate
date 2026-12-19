@@ -4,5 +4,14 @@
   "settings.music": "音乐：{on}",
   "settings.effect": "音效：{on}",
   "common.on": "开",
-  "common.off": "关"
+  "common.off": "关",
+  "lobby.settings": "设置",
+  "settings.title": "设置",
+  "settings.vibrate": "震动：{on}",
+  "settings.fps": "帧率：{fps}",
+  "settings.lang": "语言：{lang}",
+  "settings.cache": "清理缓存",
+  "settings.cache.done": "已清理 {n} 项",
+  "common.close": "关闭",
+  "common.on_off": "{on}"
 }

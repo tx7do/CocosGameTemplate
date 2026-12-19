@@ -195,4 +195,18 @@ export class DouYinApplet implements IAppletPlatform {
         });
         return '';
     }
+    /**
+     * 注册 Android 返回键回调（tt.onBackPress，返回 true 拦截默认退出）。
+     */
+    public onBackPress(cb: ((...args: any[]) => void) | null): void {
+        const ttAny = tt as any;
+        if (cb == null) {
+            ttAny.offBackPress?.();
+            return;
+        }
+        ttAny.onBackPress?.((res: any) => {
+            cb(res);
+            return true;
+        });
+    }
 }

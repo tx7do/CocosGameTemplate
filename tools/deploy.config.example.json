@@ -1,0 +1,5 @@
+{
+  "provider": "copy",
+  "copyOut": "/tmp/cdn-mock",
+  "scpTarget": "user@example.com:/var/www/cdn"
+}

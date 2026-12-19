@@ -2,6 +2,7 @@ import {Component, director, Label, Node, _decorator} from 'cc';
 
 import {GameAudioManager} from "db://assets/resources/libs/utils/audio_manager";
 import {GameSceneManager} from "db://assets/resources/libs/utils/scene_manager";
+import {IntegrationPlatform} from "db://assets/resources/libs/platform/integration";
 
 const {ccclass, property} = _decorator;
 
@@ -28,6 +29,23 @@ export class GameBase extends Component {
     /** 玩法是否处于暂停 */
     public get paused() {
         return this._paused;
+    }
+
+    protected onLoad() {
+        // Android 物理返回键：游戏内返回键 = 暂停/继续切换（微信端不支持拦截，空实现）
+        IntegrationPlatform.instance.onBackPress(() => this.onBackKey());
+    }
+
+    protected onDestroy() {
+        IntegrationPlatform.instance.onBackPress(null);
+    }
+
+    private onBackKey() {
+        if (this._paused) {
+            this.resume();
+        } else {
+            this.pause();
+        }
     }
 
     /** 暂停玩法（UI 与本基座不受影响） */

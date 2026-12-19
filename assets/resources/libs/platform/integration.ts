@@ -210,4 +210,16 @@ export class IntegrationPlatform implements IAppletPlatform {
             return '';
         }
     }
+    /**
+     * 注册 Android 物理返回键回调（传 null 注销）
+     */
+    public onBackPress(cb: ((...args: any[]) => void) | null): void {
+        if (GameUtils.isWxGame()) {
+            WechatApplet.instance.onBackPress(cb);
+        } else if (GameUtils.isDyGame()) {
+            DouYinApplet.instance.onBackPress(cb);
+        } else {
+            return;
+        }
+    }
 }

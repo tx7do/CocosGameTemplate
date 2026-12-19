@@ -4,5 +4,14 @@
   "settings.music": "Music: {on}",
   "settings.effect": "Sound: {on}",
   "common.on": "ON",
-  "common.off": "OFF"
+  "common.off": "OFF",
+  "lobby.settings": "Settings",
+  "settings.title": "Settings",
+  "settings.vibrate": "Vibration: {on}",
+  "settings.fps": "FPS: {fps}",
+  "settings.lang": "Language: {lang}",
+  "settings.cache": "Clear cache",
+  "settings.cache.done": "Cleared {n}",
+  "common.close": "Close",
+  "common.on_off": "{on}"
 }

@@ -70,4 +70,10 @@ export interface IAppletPlatform {
      * 获取当前地理位置所在的城市名称
      */
     getLocationCity(): string;
+
+    /**
+     * 注册 Android 物理返回键回调（传 null 注销）。
+     * 抖音支持拦截；微信小游戏无拦截 API（默认退出，空实现）；其它平台空实现。
+     */
+    onBackPress(cb: ((...args: any[]) => void) | null): void;
 }

@@ -250,4 +250,10 @@ export class WechatApplet implements IAppletPlatform {
             WechatApplet._onPayReward = null;
         }
     }
+    /**
+     * 注册 Android 返回键回调。微信小游戏没有拦截返回键的 API，空实现。
+     */
+    public onBackPress(cb: ((...args: any[]) => void) | null): void {
+        // 微信不支持拦截 Android 物理返回键
+    }
 }

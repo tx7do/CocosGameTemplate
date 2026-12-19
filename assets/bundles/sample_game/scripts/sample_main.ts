@@ -3,7 +3,7 @@ import {_decorator, Label, Node} from 'cc';
 import {GameBase} from "db://assets/resources/common/scripts/games/game_base";
 import {GameAudioManager} from "db://assets/resources/libs/utils/audio_manager";
 import {GameSceneManager} from "db://assets/resources/libs/utils/scene_manager";
-import {UserDataManager} from "db://assets/resources/common/scripts/configs/user_data";
+import UserDataManager from "db://assets/resources/common/scripts/configs/user_data";
 import {AudioName} from "db://assets/resources/common/scripts/configs/audio_list";
 
 const {ccclass, property} = _decorator;

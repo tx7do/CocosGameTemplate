@@ -6,10 +6,11 @@ import {GameAudioManager} from "db://assets/resources/libs/utils/audio_manager";
 import {GameSceneManager} from "db://assets/resources/libs/utils/scene_manager";
 import {IntegrationPlatform} from "db://assets/resources/libs/platform/integration";
 import SystemSetting from "db://assets/resources/common/scripts/configs/system_configs";
-import {UserDataManager} from "db://assets/resources/common/scripts/configs/user_data";
+import UserDataManager from "db://assets/resources/common/scripts/configs/user_data";
 import {AudioName} from "db://assets/resources/common/scripts/configs/audio_list";
 import {SceneName} from "db://assets/resources/common/scripts/configs/scene_list";
 import {localization} from "db://assets/resources/libs/utils/localization";
+import {SettingsPanel} from "db://assets/resources/common/scripts/widgets/settings_panel";
 
 const {ccclass} = _decorator;
 
@@ -53,6 +54,11 @@ export class MainScene extends Component {
         this._bindClick(this._musicLabel.node, this._toggleMusic);
         this._effectLabel = this._makeLabel(this._effectText(), 30, COLOR_DIM, -330);
         this._bindClick(this._effectLabel.node, this._toggleEffect);
+        const settingsEntry = this._makeLabel(localization.t('lobby.settings'), 30, COLOR_DIM, -400);
+        this._bindClick(settingsEntry.node, () => {
+            GameAudioManager.instance.playAudio(AudioName.UiClick);
+            SettingsPanel.show(this.node);
+        });
 
         this._makeLabel(IntegrationPlatform.instance.getVersion(), 22, COLOR_DIM, -620);
 
@@ -85,7 +91,7 @@ export class MainScene extends Component {
         if (enable) {
             GameAudioManager.instance.resumeMusic();
         } else {
-            GameAudioManager.instance.stop();
+            GameAudioManager.instance.stopMusic();
         }
         this._musicLabel.string = this._musicText();
     };
