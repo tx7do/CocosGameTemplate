@@ -58,11 +58,11 @@ export class LevelFlow extends Singleton<LevelFlow>() {
         return index >= 0 && index <= this.unlocked();
     }
 
-    /** 当前关通关：解锁下一关并持久化 */
+    /** 当前关通关：解锁下一关并持久化（不超过最后一关下标 total - 1） */
     public complete() {
         const unlocked = this.unlocked();
-        const reached = this._current + 1;
-        if (reached > unlocked && reached < this._total + 1) {
+        const reached = Math.min(this._current + 1, Math.max(0, this._total - 1));
+        if (reached > unlocked) {
             UserDataManager.instance.setGameLevel(this._gameId, reached);
         }
     }

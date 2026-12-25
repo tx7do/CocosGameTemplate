@@ -40,6 +40,18 @@ export class GameBase extends Component {
 
     protected onDestroy() {
         IntegrationPlatform.instance.onBackPress(null);
+        if (this._paused) {
+            this._paused = false;
+            const scheduler = director.getScheduler();
+            for (const comp of this._frozenTargets) {
+                if (comp && comp.isValid) {
+                    scheduler.resumeTarget(comp);
+                }
+            }
+            this._frozenTargets = [];
+            GameAudioManager.instance.resume();
+        }
+        this._closeOverlay();
     }
 
     private onBackKey() {
@@ -89,7 +101,9 @@ export class GameBase extends Component {
 
         const scheduler = director.getScheduler();
         for (const comp of this._frozenTargets) {
-            scheduler.resumeTarget(comp);
+            if (comp && comp.isValid) {
+                scheduler.resumeTarget(comp);
+            }
         }
         this._frozenTargets = [];
 

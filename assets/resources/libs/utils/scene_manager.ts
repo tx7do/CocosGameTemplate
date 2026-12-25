@@ -121,7 +121,7 @@ export class GameSceneManager extends Singleton<GameSceneManager>() {
     public backScene(options?: BackSceneOption): boolean {
         if (this._isLoadingScene) {
             log(GameSceneManager.TAG, 'It is loading back scene now, skip this invoke.');
-            return;
+            return false;
         }
         try {
             if (this._sceneStack.length <= 1) {
@@ -135,9 +135,9 @@ export class GameSceneManager extends Singleton<GameSceneManager>() {
             }
 
             let sceneInfo = this.getBackSceneInfo();
-            if (!sceneInfo.sceneName) {
+            if (!sceneInfo || !sceneInfo.sceneName) {
                 log(GameSceneManager.TAG, 'backScene failed: sceneName is null');
-                return;
+                return false;
             }
             this._isLoadingScene = true;
             this._data = options.data;
@@ -191,6 +191,7 @@ export class GameSceneManager extends Singleton<GameSceneManager>() {
 
             if (!isLoadSuccess) {
                 this._isLoadingScene = false;
+                this.cancelCountDownTimer();
             }
         }, 0);
     }
@@ -208,6 +209,7 @@ export class GameSceneManager extends Singleton<GameSceneManager>() {
         assetManager.loadBundle(bundleName, (err: Error | null, bundle: AssetManager.Bundle) => {
             if (err != null) {
                 this._isLoadingScene = false;
+                this.cancelCountDownTimer();
                 error(GameSceneManager.TAG, sceneName + ' load bundle failed:', err);
                 return;
             }
@@ -215,6 +217,7 @@ export class GameSceneManager extends Singleton<GameSceneManager>() {
             bundle.loadScene(sceneName, (err: Error | null, data: SceneAsset) => {
                 if (err != null) {
                     this._isLoadingScene = false;
+                    this.cancelCountDownTimer();
                     error(GameSceneManager.TAG, sceneName + ' load scene failed:', err);
                     return;
                 }
@@ -259,6 +262,7 @@ export class GameSceneManager extends Singleton<GameSceneManager>() {
             log(GameSceneManager.TAG, 'backScene isSuccess ' + sceneName + ' ' + isLoadSuccess);
             if (!isLoadSuccess) {
                 this._isLoadingScene = false;
+                this.cancelCountDownTimer();
             }
         }, 0);
     }
@@ -270,7 +274,7 @@ export class GameSceneManager extends Singleton<GameSceneManager>() {
         this._sceneStack.pop();
 
         let sceneInfo = this._sceneStack[this._sceneStack.length - 1];
-        while (sceneInfo.isTempScene) {
+        while (sceneInfo && sceneInfo.isTempScene) {
             this._sceneStack.pop();
             sceneInfo = this._sceneStack[this._sceneStack.length - 1];
         }

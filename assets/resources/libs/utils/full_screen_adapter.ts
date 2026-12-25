@@ -12,13 +12,21 @@ export default class FullScreenAdapter extends Component {
     })
     protected showAll: boolean = false;  // 等比缩放
 
+    private _onWindowResize = () => {
+        if (this.node && this.node.isValid) {
+            this.screenAdapter();
+        }
+    };
+
     onLoad() {
         this.screenAdapter();
 
         //监听窗口大小变化时的回调，每次窗口变化都要自动适配
-        screen.on('window-resize', () => {
-            this.screenAdapter();
-        });
+        screen.on('window-resize', this._onWindowResize);
+    }
+
+    onDestroy() {
+        screen.off('window-resize', this._onWindowResize);
     }
 
     /**

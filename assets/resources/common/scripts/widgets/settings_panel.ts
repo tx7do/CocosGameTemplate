@@ -37,14 +37,22 @@ export class SettingsPanel {
 
         eventBus.on('lang:changed', this._refresh, this);
 
-        this._label(panel, localization.t('settings.title'), 44, 480);
+        this._label(panel, localization.t('settings.title'), 44, 480, 'row_title');
 
         const opts = SystemSetting.instance.options;
         const onOff = (on: boolean) => localization.t(on ? 'common.on' : 'common.off');
         const langName = () => (localization.language === 'en' ? 'English' : '中文');
 
         this._rows = [
-            {name: 'row_music', text: () => localization.t('settings.music', {on: onOff(opts.enableMusic)}), onActivate: () => SystemSetting.instance.enableMusic(!opts.enableMusic)},
+            {name: 'row_music', text: () => localization.t('settings.music', {on: onOff(opts.enableMusic)}), onActivate: () => {
+                const next = !opts.enableMusic;
+                SystemSetting.instance.enableMusic(next);
+                if (next) {
+                    GameAudioManager.instance.resumeMusic();
+                } else {
+                    GameAudioManager.instance.stopMusic();
+                }
+            }},
             {name: 'row_effect', text: () => localization.t('settings.effect', {on: onOff(opts.enableEffect)}), onActivate: () => SystemSetting.instance.enableEffect(!opts.enableEffect)},
             {name: 'row_vibrate', text: () => localization.t('settings.vibrate', {on: onOff(opts.enableVibrate)}), onActivate: () => SystemSetting.instance.enableVibrate(!opts.enableVibrate)},
             {name: 'row_fps', text: () => localization.t('settings.fps', {fps: String(opts.targetFrameRate)}), onActivate: () => SystemSetting.instance.setTargetFrameRate(opts.targetFrameRate === 60 ? 30 : 60)},
@@ -90,6 +98,7 @@ export class SettingsPanel {
             eventBus.off('lang:changed', this._refresh, this);
             return;
         }
+        this._setRow('row_title', localization.t('settings.title'));
         for (const row of this._rows) {
             this._setRow(row.name, row.text());
         }

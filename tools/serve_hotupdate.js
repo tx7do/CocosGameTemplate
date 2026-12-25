@@ -35,9 +35,16 @@ if (!fs.existsSync(ROOT)) {
 }
 
 http.createServer((req, res) => {
-    const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
-    let file = path.normalize(path.join(ROOT, urlPath));
-    if (!file.startsWith(ROOT)) {
+    let urlPath = '/';
+    try {
+        urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+    } catch {
+        res.writeHead(400).end('bad request');
+        return;
+    }
+    const rootResolved = path.resolve(ROOT);
+    let file = path.resolve(path.join(rootResolved, urlPath));
+    if (file !== rootResolved && !file.startsWith(rootResolved + path.sep)) {
         res.writeHead(403).end();
         return;
     }

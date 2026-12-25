@@ -108,7 +108,7 @@ export class ResLeakChecker {
         this.traceAssets.forEach(element => {
             let traceMap: Map<string, number> | undefined = element['traceMap'];
             if (traceMap) {
-                traceMap.forEach((key, value) => {
+                traceMap.forEach((value, key) => {
                     console.log(`${key} : ${value} `);
                 });
             }

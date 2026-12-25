@@ -49,7 +49,7 @@ describe('LevelFlow（关卡流程）', () => {
     });
 
     it('next：有下一关且已解锁才推进；越界返回 false', async () => {
-        const {LF} = await fresh();
+        const {LF, UD} = await fresh();
         LF.begin({gameId: 1001, totalLevels: 2});
 
         LF.complete();
@@ -57,6 +57,8 @@ describe('LevelFlow（关卡流程）', () => {
         expect(LF.current).toBe(1);
 
         LF.complete(); // 最后一关通关：解锁不越界
+        expect(LF.unlocked()).toBe(1);
+        expect(UD.getGameLevel(1001)).toBe(1);
         expect(LF.hasNext()).toBe(false);
         expect(LF.next()).toBe(false);
         expect(LF.current).toBe(1);

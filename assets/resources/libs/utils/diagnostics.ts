@@ -51,7 +51,13 @@ export class Diagnostics extends Singleton<Diagnostics>() {
         });
 
         // 5. 已加载 bundle
-        const loaded = Object.keys((assetManager as any).bundles || {});
+        const loaded: string[] = [];
+        const bundles = (assetManager as any).bundles;
+        if (bundles && typeof bundles.forEach === 'function') {
+            bundles.forEach((_b: any, name: string) => loaded.push(name));
+        } else if (bundles) {
+            loaded.push(...Object.keys(bundles));
+        }
         items.push({
             name: '已加载 bundle',
             ok: loaded.length > 0,

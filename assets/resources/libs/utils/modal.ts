@@ -34,8 +34,11 @@ export class Modal {
         }
 
         if (useAnimate) {
-            TweenUtils.showModal(this._node).start()
-            this._node.emit('animate-done')
+            TweenUtils.showModal(this._node).call(() => {
+                if (this._node && isValid(this._node)) {
+                    this._node.emit('animate-done');
+                }
+            }).start();
         }
 
         return true;

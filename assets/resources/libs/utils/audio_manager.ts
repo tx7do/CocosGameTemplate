@@ -69,10 +69,17 @@ export class GameAudioManager extends Singleton<GameAudioManager>() {
         SystemSetting.instance.enableEffect(enable);
     }
 
+    private _musicSeq: number = 0;
+
     async playMusic(sound: AudioRes, volume: number = 1, fadeIn = true) {
+        const seq = ++this._musicSeq;
+        this._clearFadeTimer();
         this.stop();
         if (SystemSetting.instance.options.enableMusic) {
             await this.play(sound, {volume: fadeIn ? 0 : volume});
+            if (seq !== this._musicSeq || !SystemSetting.instance.options.enableMusic) {
+                return;
+            }
             if (fadeIn) {
                 this._fadeVolume(volume, 1200);
             }
@@ -81,6 +88,8 @@ export class GameAudioManager extends Singleton<GameAudioManager>() {
 
     /** 关闭 BGM：默认淡出 0.8s 后停止（设置开关/切场景时用） */
     stopMusic(fadeOut = true) {
+        this._musicSeq++;
+        this._clearFadeTimer();
         if (!fadeOut) {
             this.stop();
             return;
@@ -90,11 +99,15 @@ export class GameAudioManager extends Singleton<GameAudioManager>() {
 
     private _fadeTimer: any = -1;
 
-    private _fadeVolume(target: number, duration: number, onDone?: () => void) {
+    private _clearFadeTimer() {
         if (this._fadeTimer !== -1) {
             clearInterval(this._fadeTimer);
             this._fadeTimer = -1;
         }
+    }
+
+    private _fadeVolume(target: number, duration: number, onDone?: () => void) {
+        this._clearFadeTimer();
         const start = this._audioSource.volume;
         if (duration <= 0) {
             this._audioSource.volume = target;

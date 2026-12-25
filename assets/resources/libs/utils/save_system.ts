@@ -103,6 +103,7 @@ export class SaveSlot {
             const step = this._migrations[next];
             if (step == null) {
                 // 没有注册迁移步骤：视为结构兼容，直接提升版本号
+                migrated = true;
                 break;
             }
             data = step(data);

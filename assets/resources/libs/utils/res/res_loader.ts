@@ -83,8 +83,10 @@ export default class ResLoader {
             } else {
                 // 自动加载bundle
                 assetManager.loadBundle(args.bundle, (err, bundle) => {
-                    if (!err) {
+                    if (!err && bundle) {
                         this.loadByBundleAndArgs(bundle, args);
+                    } else if (args.onComplete) {
+                        args.onComplete(err || new Error(`loadBundle failed: ${args.bundle}`), null as any);
                     }
                 })
             }
@@ -159,16 +161,16 @@ export default class ResLoader {
             const result = await new Promise<T>((resolve, reject) => {
                 resLoader.load(bundleName, paths, type, (err, data: any) => {
                     if (err) {
-                        throw err;
+                        reject(err);
+                        return;
                     }
                     resolve(data);
                 });
-                return result;
             });
 
             return [result, null];
         } catch (err) {
-            return [null, err];
+            return [null, err as Error];
         }
     }
 }

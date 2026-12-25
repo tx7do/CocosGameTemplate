@@ -16,7 +16,7 @@ vi.mock('cc', () => {
         getScheduler: () => ({pauseTarget: vi.fn(), resumeTarget: vi.fn()}),
     };
     stub.assetManager = {
-        bundles: {resources: {}, sample_game: {}},
+        bundles: new Map<string, any>([['resources', {}], ['sample_game', {}]]),
         loadRemote: loadRemoteImpl,
     };
     return stub;
@@ -61,7 +61,6 @@ describe('Diagnostics（运行时诊断）', () => {
     });
 
     it('storage 异常：对应项失败但不抛错', async () => {
-        vi.mocked(ccStub).mockRestore?.();
         // 直接破坏 localStorage 桩
         const getItem = storage.getItem;
         (storage as any).getItem = () => {

@@ -13,8 +13,10 @@ export class ResUtil {
     public static load<T extends Asset>(attachNode: Node, bundle: string, url: string | string[], type: typeof Asset, onCompleted: CompleteCallback<T> | null): void;
     public static load<T extends Asset>(attachNode: Node, bundle: string, url: string | string[], type: typeof Asset, onProgress: ProgressCallback | null, onCompleted: CompleteCallback<T> | null): void;
     public static load<T extends Asset>(attachNode: Node, ...args: any): void {
-        let keeper = ResUtil.getResKeeper(attachNode);
-        keeper!.load.apply(keeper, args);
+        let keeper = ResUtil.getResKeeper(attachNode, true);
+        if (keeper) {
+            keeper.load.apply(keeper, args);
+        }
     }
 
     /**

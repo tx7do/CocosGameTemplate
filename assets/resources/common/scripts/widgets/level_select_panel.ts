@@ -61,10 +61,24 @@ export class LevelSelectPanel {
             }
         }
 
+        const closeBtn = new Node('close_btn');
+        const closeLabel = closeBtn.addComponent(Label);
+        closeLabel.string = localization.t('common.close');
+        closeLabel.fontSize = 32;
+        closeLabel.lineHeight = 40;
+        closeLabel.color = TEXT;
+        closeLabel.horizontalAlign = Label.HorizontalAlign.CENTER;
+        closeLabel.verticalAlign = Label.VerticalAlign.CENTER;
+        closeBtn.setPosition(0, -260, 0);
+        panel.addChild(closeBtn);
+        closeBtn.on(Node.EventType.TOUCH_END, () => {
+            this.close();
+        }, this);
+
         panel.on(Node.EventType.TOUCH_END, (e: any) => {
-            // 点到空白处（非关卡按钮）关闭：由按钮自身 stopPropagation 无法实现时，
-            // 用目标节点名判断——按钮事件不会冒泡到这里（ Creator 无冒泡），仅兜底
-            void e;
+            if (e && e.target === panel) {
+                this.close();
+            }
         }, this);
     }
 

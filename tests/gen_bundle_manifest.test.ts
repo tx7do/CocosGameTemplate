@@ -1,4 +1,4 @@
-import {describe, expect, it, beforeEach} from 'vitest';
+import {describe, expect, it, beforeEach, afterEach} from 'vitest';
 import {execFileSync} from 'child_process';
 import fs from 'fs';
 import path from 'path';
@@ -24,6 +24,12 @@ beforeEach(() => {
     }
     // broken_bundle 故意不写 config.json，应被跳过
     fs.rmSync(path.join(remote, 'broken_bundle', 'config.json'));
+});
+
+afterEach(() => {
+    if (tmp && fs.existsSync(tmp)) {
+        fs.rmSync(tmp, {recursive: true, force: true});
+    }
 });
 
 describe('gen_bundle_manifest（版本清单工具）', () => {

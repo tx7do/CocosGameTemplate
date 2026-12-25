@@ -24,7 +24,7 @@ export class SplashScene extends Component {
     }
 
     private _onProgress(completedCount: number, totalCount: number, _: any) {
-        if (this.tip != null) {
+        if (this.tip != null && totalCount > 0) {
             this.tip.string = `加载中 ${Math.round(completedCount / totalCount * 100)}%`;
         }
     }

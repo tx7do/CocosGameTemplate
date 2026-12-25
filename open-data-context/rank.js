@@ -12,7 +12,8 @@ function sortFriends(friends, scoreKey) {
 }
 
 function scoreOf(user, scoreKey) {
-    const kv = (user.kvdata || []).find((item) => item.key === scoreKey);
+    const list = (user && (user.KVDataList || user.kvdata)) || [];
+    const kv = list.find((item) => item.key === scoreKey);
     return kv ? Number(kv.value) || 0 : 0;
 }
 

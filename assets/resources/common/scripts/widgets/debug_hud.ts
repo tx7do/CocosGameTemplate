@@ -66,7 +66,15 @@ export class DebugHud {
         if (!this._label || !this._node || !this._node.isValid) {
             return;
         }
-        const bundles = Object.keys((assetManager as any).bundles || {}).length;
+        const bundleCache = (assetManager as any).bundles;
+        let bundles = 0;
+        if (bundleCache && typeof bundleCache.forEach === 'function') {
+            bundleCache.forEach(() => {
+                bundles++;
+            });
+        } else if (bundleCache) {
+            bundles = Object.keys(bundleCache).length;
+        }
         this._label.string = [
             `${this._fps} FPS (目标 ${game.frameRate})`,
             `v${IntegrationPlatform.instance.getVersion()} env=${getEnv()}`,

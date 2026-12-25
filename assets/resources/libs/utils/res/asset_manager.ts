@@ -5,7 +5,7 @@ import {ResKeeper} from "./res_keeper";
 
 export class AssetManagerEx {
     private static instance: AssetManagerEx;
-    private defaultKeeper: ResKeeper = new ResKeeper();
+    private defaultKeeper: ResKeeper = null;
     private persistDepends: Set<string> = new Set<string>();
     private sceneDepends: string[] = null;
     private lastScene = null;
@@ -135,7 +135,7 @@ export class AssetManagerEx {
     public cacheAsset(assetOrUrlOrUuid: Asset | string, add: boolean = false) {
         let key = this.getReferenceKey(assetOrUrlOrUuid);
         if (key) {
-            let item = assetManagerEx.getReferenceKey(key);
+            let item = assetManager.dependUtil.getDeps(key);
             if (item) {
                 this.cacheItem(item, add);
             } else {
@@ -167,12 +167,11 @@ export class AssetManagerEx {
                         }
                     }
 
-                    assetManager.releaseAsset(res);
+                    assetManager.releaseAsset(asset);
                     log(`assetManager.releaseAsset Asset ${res}`);
                 }
             } else {
-                assetManager.releaseAsset(res);
-                log(`assetManager.releaseAsset ${res} rawAsset ${asset}`);
+                log(`assetManager.releaseAsset skipped non-Asset ${res} rawAsset ${asset}`);
             }
         } else {
             console.warn(`releaseItem error, item is ${item}`);

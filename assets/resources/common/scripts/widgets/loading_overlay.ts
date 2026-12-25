@@ -61,10 +61,14 @@ export class LoadingOverlay extends Component {
 
     private async _loadBundleThenScene(sceneName: string, bundleName: string) {
         const ok = await HotUpdateManager.instance.loadBundle(bundleName, (cur: number, total: number) => {
-            if (this._tip != null) {
+            if (this._tip != null && total > 0 && !this._done) {
                 this._tip.string = `下载中 ${Math.round(cur / total * 100)}%`;
             }
         });
+
+        if (this._done || !this.node || !this.node.isValid) {
+            return;
+        }
 
         if (!ok) {
             this._onFail();
@@ -95,7 +99,7 @@ export class LoadingOverlay extends Component {
     }
 
     private _onProgress(completedCount: number, totalCount: number, _: any) {
-        if (this._tip != null) {
+        if (this._tip != null && totalCount > 0 && !this._done) {
             this._tip.string = `加载中 ${Math.round(completedCount / totalCount * 100)}%`;
         }
     }

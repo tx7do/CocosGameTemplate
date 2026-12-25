@@ -126,8 +126,9 @@ export class HotUpdateManager extends Singleton<HotUpdateManager>() {
                     return;
                 }
 
-                // 清单签名校验（P5）：配置了密钥才校验；校验失败视为清单不可信 → 走本地兜底
-                const {sig, ...payload} = content as any;
+                // 清单签名校验（P5）：Creator 3.x loadRemote 对 .json 返回 JsonAsset，数据在 content.json
+                const raw = (content as any)?.json ?? content;
+                const {sig, ...payload} = raw as any;
                 if (!verifyManifestHmac(payload, sig, MANIFEST_KEY)) {
                     this._manifestFetched = true;
                     error(TAG, 'manifest signature mismatch, refuse remote manifest');
@@ -135,7 +136,7 @@ export class HotUpdateManager extends Singleton<HotUpdateManager>() {
                     return;
                 }
 
-                this._manifest = content as unknown as BundleManifest;
+                this._manifest = raw as unknown as BundleManifest;
                 this._manifestFetched = true;
                 log(TAG, `manifest loaded: ${Object.keys(payload.bundles || {}).length} bundles`);
                 resolve();

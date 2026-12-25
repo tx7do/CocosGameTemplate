@@ -7,11 +7,11 @@ import {describe, expect, it, vi} from 'vitest';
 const rank = require('../open-data-context/rank.js');
 
 const friends = [
-    {nickname: '甲', kvdata: [{key: 'score', value: '10'}]},
-    {nickname: '乙', kvdata: [{key: 'score', value: '2'}]},
-    {nickname: '丙', kvdata: [{key: 'score', value: '7'}]},
-    {nickname: '丁', kvdata: [{key: 'score', value: '5'}]},
-    {nickname: '戊', kvdata: []}, // 无成绩 → 0
+    {nickname: '甲', KVDataList: [{key: 'score', value: '10'}]},
+    {nickname: '乙', KVDataList: [{key: 'score', value: '2'}]},
+    {nickname: '丙', KVDataList: [{key: 'score', value: '7'}]},
+    {nickname: '丁', KVDataList: [{key: 'score', value: '5'}]},
+    {nickname: '戊', KVDataList: []}, // 无成绩 → 0
 ];
 
 function makeCtx() {

@@ -34,6 +34,7 @@ export class SampleGameMain extends GameBase {
     private _pauseBtn: Node = null;
 
     protected start() {
+        this._flow.begin({gameId: 1001, totalLevels: 5});
         this._refresh();
         this.addBtn.on(Node.EventType.TOUCH_END, this._onAdd, this);
         this.backBtn.on(Node.EventType.TOUCH_END, this._onBack, this);
@@ -112,6 +113,8 @@ export class SampleGameMain extends GameBase {
     }
 
     protected onDestroy() {
+        super.onDestroy();
+        GuideRunner.instance.close();
         this.addBtn?.off(Node.EventType.TOUCH_END, this._onAdd, this);
         this.backBtn?.off(Node.EventType.TOUCH_END, this._onBack, this);
     }

@@ -87,26 +87,27 @@ export class WechatApplet implements IAppletPlatform {
 
         WechatApplet._onPayReward = onPayReward;
 
-        await WechatApplet._rewardedVideoAd.show()
-            .catch(() => {
-                WechatApplet._rewardedVideoAd.load()
-                    .then(() => WechatApplet._rewardedVideoAd.show())
-                    .catch((err: any) => {
-                        error('激励视频 广告显示失败', err);
-                        return false;
-                    });
-            });
-
-        return true;
+        try {
+            await WechatApplet._rewardedVideoAd.show();
+            return true;
+        } catch {
+            try {
+                await WechatApplet._rewardedVideoAd.load();
+                await WechatApplet._rewardedVideoAd.show();
+                return true;
+            } catch (err: any) {
+                error('激励视频 广告显示失败', err);
+                return false;
+            }
+        }
     }
 
     /**
      * 游戏事件上报
      */
     public reportEvent(eventId: EventType, eventData: IReportEvent) {
-        const jsonData = eventData === null ? null : JSON.stringify(eventData) as unknown;
         if (wx.reportEvent) {
-            wx.reportEvent(eventId, jsonData as WechatMinigame.IAnyObject);
+            wx.reportEvent(eventId, (eventData ?? {}) as WechatMinigame.IAnyObject);
         }
     }
 
