@@ -8,6 +8,7 @@ import {EventType, IReportEvent} from "./report_event";
 
 import {WechatApplet} from "./wechat";
 import {DouYinApplet} from "./douyin";
+import {UbaAnalytics} from "./uba_analytics";
 
 /**
  * 集成所有平台
@@ -26,6 +27,7 @@ export class IntegrationPlatform implements IAppletPlatform {
      * 初始化
      */
     public async init(): Promise<boolean> {
+        UbaAnalytics.init();
         if (GameUtils.isWxGame()) {
             return await WechatApplet.instance.init();
         } else if (GameUtils.isDyGame()) {
@@ -110,6 +112,15 @@ export class IntegrationPlatform implements IAppletPlatform {
      * @param eventData 事件内容
      */
     public async reportEvent(eventId: EventType, eventData: IReportEvent): Promise<void> {
+        const props = eventData
+            ? Object.fromEntries(
+                Object.entries(eventData as Record<string, unknown>)
+                    .filter(([, v]) => v !== undefined && v !== null)
+                    .map(([k, v]) => [k, String(v)]),
+            )
+            : undefined;
+        UbaAnalytics.track(eventId, props);
+
         if (GameUtils.isWxGame()) {
             WechatApplet.instance.reportEvent(eventId, eventData);
         } else if (GameUtils.isDyGame()) {
@@ -139,10 +150,13 @@ export class IntegrationPlatform implements IAppletPlatform {
 
         try {
             rawData = decodeURIComponent(rawData);
-            return rawData && JSON.parse(rawData) || {};
+            if (!rawData) {
+                return null;
+            }
+            return JSON.parse(rawData);
         } catch (e) {
             console.error('parse json string failed:' + e.toString());
-            return {};
+            return null;
         }
     }
 
@@ -152,14 +166,17 @@ export class IntegrationPlatform implements IAppletPlatform {
      * @param data 数据
      */
     public setStorage(key: string, data: any): void {
-        data = data || {};
+        if (data === undefined) {
+            data = null;
+        }
 
         let jsonStr = '';
         try {
             jsonStr = JSON.stringify(data);
             jsonStr = encodeURIComponent(jsonStr);
         } catch (e) {
-            console.error('json data stringify failed: ' + e.string);
+            console.error('json data stringify failed: ' + (e?.message ?? String(e)));
+            return;
         }
 
         if (GameUtils.isWxGame()) {
