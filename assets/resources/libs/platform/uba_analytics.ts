@@ -16,7 +16,9 @@ export class UbaAnalytics {
     private static _config: IUbaAnalyticsConfig | null = null;
     private static _userId: number | undefined;
     private static _superProps: Record<string, string> = {};
+    private static readonly MAX_WEB_QUEUE = 500;
     private static _webQueue: Record<string, unknown>[] = [];
+    private static _webFlushing = false;
     private static _webTimer: ReturnType<typeof setInterval> | null = null;
     private static _webSessionId = '';
     private static _webDeviceId = '';
@@ -37,22 +39,28 @@ export class UbaAnalytics {
         UbaAnalytics._enabled = true;
 
         if (GameUtils.isWxGame() && typeof (globalThis as any).wx?.request === 'function') {
-            injectWx((globalThis as any).wx as WxApi);
-            UbaAnalytics._wxClient = WechatUbaClient.init({
-                appId: cfg.appId,
-                appSecret: cfg.appSecret,
-                endpoint: cfg.endpoint,
-                path: cfg.path,
-                batchSize: cfg.batchSize,
-                flushInterval: cfg.flushInterval,
-                maxRetries: cfg.maxRetries,
-                timeout: cfg.timeout,
-                retryBaseDelay: cfg.retryBaseDelay,
-                debug: cfg.debug,
-                appVersion: getApplicationVersion(),
-                platform: 'mini_game',
-            });
-            console.log(`[UBA] initialized (wechat): endpoint=${cfg.endpoint} appId=${cfg.appId}`);
+            try {
+                injectWx((globalThis as any).wx as WxApi);
+                UbaAnalytics._wxClient = WechatUbaClient.init({
+                    appId: cfg.appId,
+                    appSecret: cfg.appSecret,
+                    endpoint: cfg.endpoint,
+                    path: cfg.path,
+                    batchSize: cfg.batchSize,
+                    flushInterval: cfg.flushInterval,
+                    maxRetries: cfg.maxRetries,
+                    timeout: cfg.timeout,
+                    retryBaseDelay: cfg.retryBaseDelay,
+                    debug: cfg.debug,
+                    appVersion: getApplicationVersion(),
+                    platform: 'mini_game',
+                });
+                console.log(`[UBA] initialized (wechat): endpoint=${cfg.endpoint} appId=${cfg.appId}`);
+            } catch (err) {
+                UbaAnalytics._enabled = false;
+                UbaAnalytics._wxClient = null;
+                console.warn('[UBA] wechat init failed, disabled:', err);
+            }
         } else {
             UbaAnalytics._webSessionId = UbaAnalytics.uuidV4();
             UbaAnalytics._webDeviceId = UbaAnalytics.loadOrCreateWebDeviceId();
@@ -105,6 +113,9 @@ export class UbaAnalytics {
         if (options?.level !== undefined) behavior.level = options.level;
         evt.behavior = behavior;
 
+        if (UbaAnalytics._webQueue.length >= UbaAnalytics.MAX_WEB_QUEUE) {
+            UbaAnalytics._webQueue.shift();
+        }
         UbaAnalytics._webQueue.push(evt);
         const batchSize = UbaAnalytics._config?.batchSize ?? 20;
         if (UbaAnalytics._webQueue.length >= batchSize) {
@@ -136,22 +147,43 @@ export class UbaAnalytics {
         }
 
         const cfg = UbaAnalytics._config;
-        if (!cfg || UbaAnalytics._webQueue.length === 0 || typeof fetch !== 'function') return;
+        if (!cfg || UbaAnalytics._webFlushing || UbaAnalytics._webQueue.length === 0 || typeof fetch !== 'function') return;
 
+        UbaAnalytics._webFlushing = true;
         const events = UbaAnalytics._webQueue.splice(0, UbaAnalytics._webQueue.length);
         const url = cfg.endpoint.replace(/\/+$/, '') + (cfg.path ?? '/uba/v1/report');
+        let body = '';
         try {
-            await fetch(url, {
-                method: 'POST',
-                headers: {'content-type': 'application/json'},
-                body: JSON.stringify({
-                    appId: cfg.appId,
-                    appSecret: cfg.appSecret,
-                    events,
-                }),
+            body = JSON.stringify({
+                appId: cfg.appId,
+                appSecret: cfg.appSecret,
+                events,
             });
         } catch (err) {
+            UbaAnalytics._webFlushing = false;
+            if (cfg.debug) console.warn('[UBA] web stringify failed:', err);
+            return;
+        }
+        try {
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: {'content-type': 'application/json'},
+                body,
+            });
+            if (res && typeof res.ok === 'boolean' && !res.ok && res.status >= 500) {
+                UbaAnalytics._webQueue.unshift(...events);
+                if (UbaAnalytics._webQueue.length > UbaAnalytics.MAX_WEB_QUEUE) {
+                    UbaAnalytics._webQueue.splice(0, UbaAnalytics._webQueue.length - UbaAnalytics.MAX_WEB_QUEUE);
+                }
+            }
+        } catch (err) {
+            UbaAnalytics._webQueue.unshift(...events);
+            if (UbaAnalytics._webQueue.length > UbaAnalytics.MAX_WEB_QUEUE) {
+                UbaAnalytics._webQueue.splice(0, UbaAnalytics._webQueue.length - UbaAnalytics.MAX_WEB_QUEUE);
+            }
             if (cfg.debug) console.warn('[UBA] web flush failed:', err);
+        } finally {
+            UbaAnalytics._webFlushing = false;
         }
     }
 
