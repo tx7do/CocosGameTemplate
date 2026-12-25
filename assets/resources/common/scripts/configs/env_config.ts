@@ -41,9 +41,13 @@ export function getEnv(): RuntimeEnv {
 
 /**
  * 切换环境（写入本机覆盖，重启/重载脚本后生效）。
- * setRuntimeEnv('dev') 即清除覆盖、回到仓库默认。
+ * setRuntimeEnv(CURRENT_ENV) 即清除覆盖、回到仓库默认。
  */
 export function setRuntimeEnv(env: RuntimeEnv) {
+    if (env === CURRENT_ENV) {
+        IntegrationPlatform.instance.setStorage(ENV_KEY, null);
+        return;
+    }
     IntegrationPlatform.instance.setStorage(ENV_KEY, env);
 }
 

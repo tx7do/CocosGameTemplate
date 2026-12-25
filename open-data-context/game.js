@@ -12,11 +12,25 @@ wx.onMessage((msg) => {
     if (!msg || msg.action !== 'ranking') {
         return;
     }
-    wx.getFriendCloudStorage({
-        keyList: [msg.scoreKey],
-        success: (res) => rank.draw(ctx, sharedCanvas, res.data, msg.scoreKey),
-        fail: (err) => {
-            console.error('[open-data] getFriendCloudStorage failed:', err);
-        },
-    });
+    const loadAndDraw = () => {
+        wx.getFriendCloudStorage({
+            keyList: [msg.scoreKey],
+            success: (res) => rank.draw(ctx, sharedCanvas, res.data, msg.scoreKey),
+            fail: (err) => {
+                console.error('[open-data] getFriendCloudStorage failed:', err);
+            },
+        });
+    };
+    if (typeof msg.score === 'number' && msg.scoreKey && typeof wx.setUserCloudStorage === 'function') {
+        wx.setUserCloudStorage({
+            KVDataList: [{key: msg.scoreKey, value: String(msg.score)}],
+            success: loadAndDraw,
+            fail: (err) => {
+                console.error('[open-data] setUserCloudStorage failed:', err);
+                loadAndDraw();
+            },
+        });
+    } else {
+        loadAndDraw();
+    }
 });

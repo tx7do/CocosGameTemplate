@@ -41,7 +41,8 @@ function upload(provider, cfg, src, dest) {
         return;
     }
     if (provider === 'scp') {
-        cp.execFileSync('scp', ['-r', src, `${cfg.scpTarget}/${dest}`], {stdio: 'inherit'});
+        const remoteParent = path.posix.dirname(dest.replace(/\\/g, '/'));
+        cp.execFileSync('scp', ['-r', src, `${cfg.scpTarget}/${remoteParent}/`], {stdio: 'inherit'});
         return;
     }
     console.error(`[deploy] provider 未实现：${provider}（copy / scp 可用；oss 请接入厂商 SDK）`);
@@ -71,8 +72,19 @@ function main() {
         process.exit(1);
     }
 
+    const manifestPath = path.join(remoteDir, 'manifest.json');
+    if (!fs.existsSync(manifestPath)) {
+        console.error('[deploy] 缺少 manifest.json：' + manifestPath);
+        process.exit(1);
+    }
+
+    if (provider === 'copy' && !cfg.copyOut) {
+        console.error('[deploy] copy 模式缺少 copyOut 配置');
+        process.exit(1);
+    }
+
     const destOf = (rel) =>
-        provider === 'copy' ? path.join(cfg.copyOut || '', rel) : rel;
+        provider === 'copy' ? path.join(cfg.copyOut, rel) : rel;
 
     // 1. 先传各 bundle 目录
     for (const name of fs.readdirSync(remoteDir)) {

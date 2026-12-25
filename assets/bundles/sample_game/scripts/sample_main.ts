@@ -3,7 +3,6 @@ import {_decorator, Label, Node} from 'cc';
 import {GameBase} from "db://assets/resources/common/scripts/games/game_base";
 import {GameAudioManager} from "db://assets/resources/libs/utils/audio_manager";
 import {GameSceneManager} from "db://assets/resources/libs/utils/scene_manager";
-import {GameScope} from "db://assets/resources/libs/utils/game_scope";
 import {LevelFlow} from "db://assets/resources/libs/utils/level_flow";
 import {LevelSelectPanel} from "db://assets/resources/common/scripts/widgets/level_select_panel";
 import UserDataManager from "db://assets/resources/common/scripts/configs/user_data";
