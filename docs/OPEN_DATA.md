@@ -1,42 +1,41 @@
-# 微信开放数据域（好友排行榜）
+# WeChat Open Data Context (Friends Leaderboard)
 
-微信限制：好友关系链数据只能在**独立子域**（Open Data Context）访问，子域绘制到 sharedCanvas，主域把它当普通纹理显示。
+WeChat restricts friends social graph data to an isolated **Open Data Context** sub-domain. The sub-domain renders to `sharedCanvas`, which the main domain displays as a regular texture.
 
+```text
+Main Domain                            Sub-domain (open-data-context/, pure JS)
+──────────────────────                 ────────────────────────────────────────
+OpenDataContext.postRanking(           wx.onMessage(msg)
+  scoreKey, score)                       └─ wx.getFriendCloudStorage
+     └─ postMessage ───────────────→          └─ rank.draw(ctx, canvas, …)
+OpenDataContext.attachToSprite(sprite)     (updates sharedCanvas)
+     └─ copies sharedCanvas to texture
 ```
-主域                                  子域（open-data-context/，纯 JS）
-──────────────────────                ─────────────────────────────
-OpenDataContext.postRanking(          wx.onMessage(msg)
-  scoreKey, score)                      └─ wx.getFriendCloudStorage
-     └─ postMessage ──────────────→          └─ rank.draw(ctx, canvas, …)
-OpenDataContext.attachToSprite(sprite)     （sharedCanvas 持续刷新）
-     └─ 定时把 sharedCanvas 刷进纹理
-```
 
-## 接入步骤
+## Integration Steps
 
-1. **上报分数**：玩家成绩变化时调
+1. **Submit score** whenever the player's score updates:
    ```ts
-   OpenDataContext.postRanking('score', myScore);   // scoreKey 与子域一致
+   OpenDataContext.postRanking('score', myScore);   // scoreKey must match sub-domain
    ```
-2. **显示排行榜**：建一个 Sprite，调
+2. **Display leaderboard** on a `Sprite`:
    ```ts
-   OpenDataContext.attachToSprite(sprite, 10);   // 10fps 刷新，返回停止函数
+   const stop = OpenDataContext.attachToSprite(sprite, 10); // fps refresh rate
    ```
-3. **构建**：Creator 构建面板（微信小游戏）填：
-   - 开放数据域代码目录：`open-data-context`
-   - （该目录是纯 JS 子域，非 Creator 工程；排序/绘制逻辑在 `rank.js`，可测可改）
+3. **Configure Build** (WeChat Mini Game Build panel):
+   - Set **Open Data Context** directory to `open-data-context` (pure JS sub-domain; sorting/drawing lives in `rank.js`).
 
-## 文件
+## Files
 
-| 文件 | 职责 |
-|------|------|
-| `open-data-context/game.js` | 子域入口：onMessage → getFriendCloudStorage → draw |
-| `open-data-context/rank.js` | 排序/绘制纯函数（Node 侧单测覆盖） |
-| `libs/utils/open_data_context.ts` | 主域封装：available / post / postRanking / attachToSprite |
+| File | Responsibility |
+|---|---|
+| `open-data-context/game.js` | Sub-domain entry: `onMessage` → `getFriendCloudStorage` → `draw` |
+| `open-data-context/rank.js` | Pure sorting/drawing functions (unit-tested in Node) |
+| `libs/utils/open_data_context.ts` | Main-domain facade: `available` / `post` / `postRanking` / `attachToSprite` |
 
-## 已知边界
+## Known Boundaries
 
-- 仅微信小游戏支持；其它平台 `available()` 为 false，所有方法安全空实现
-- 好友数据有微信配额（每日拉取次数限制），排行榜建议定时刷新（默认 10fps 过高，真实产品建议 1~2fps 或仅在打开面板时 attach）
-- `open-data-context/` 里的 keyList（当前 `score`）要与主域上报的 scoreKey 一致
-- **真机验证未做**：子域绘制与配额行为需真机确认
+- Supported on **WeChat Mini Game only**; on other platforms `available()` returns `false` and all calls no-op safely.
+- WeChat enforces daily fetch quotas on friend cloud storage — for production, prefer refreshing at 1–2 fps or only while the leaderboard panel is open.
+- Keep `keyList` in `open-data-context/` (default: `score`) aligned with your `scoreKey`.
+- Real-device verification is required for rendering and quota behavior.
