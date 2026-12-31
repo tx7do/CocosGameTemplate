@@ -74,6 +74,7 @@ node tools/new_game.js racing "Speed Racing"
 インデックス：[docs/README.md](docs/README.md)
 
 - [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)
+- [docs/GAME_DEV.md](docs/GAME_DEV.md)
 - [docs/BUILD.md](docs/BUILD.md)
 - [docs/HOTUPDATE.md](docs/HOTUPDATE.md)
 - [docs/OPEN_DATA.md](docs/OPEN_DATA.md)

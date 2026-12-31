@@ -114,6 +114,7 @@ node tools/new_game.js racing "极速赛车"
 文档索引：[docs/README.md](docs/README.md)
 
 - [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) — 从零到真机
+- [docs/GAME_DEV.md](docs/GAME_DEV.md) — 玩法开发约定与核心工具速查
 - [docs/BUILD.md](docs/BUILD.md) — 构建指南（微信/抖音/Android/iOS）
 - [docs/HOTUPDATE.md](docs/HOTUPDATE.md) — 远程 bundle 热更与清单签名
 - [docs/OPEN_DATA.md](docs/OPEN_DATA.md) — 微信开放数据域好友排行榜

@@ -115,6 +115,7 @@ node tools/new_game.js racing "Speed Racing"
 Full index: [docs/README.md](docs/README.md)
 
 - [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) — From zero to preview and device testing
+- [docs/GAME_DEV.md](docs/GAME_DEV.md) — Gameplay conventions and core utilities quick reference
 - [docs/BUILD.md](docs/BUILD.md) — Build presets (WeChat / Douyin / Android / iOS)
 - [docs/HOTUPDATE.md](docs/HOTUPDATE.md) — Remote bundles & HMAC manifest signing
 - [docs/OPEN_DATA.md](docs/OPEN_DATA.md) — WeChat Open Data Context leaderboard
